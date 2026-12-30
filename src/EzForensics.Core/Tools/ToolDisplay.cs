@@ -11,6 +11,8 @@ public static class ToolDisplay
     public const string PlasoUsage = "Builds a super timeline from disk images, triage collections or event logs: log2timeline extracts events, psort sorts and exports them. Use it when you want every artifact on one timeline to review or filter by time.";
     public const string ZeekUsage = "Turns packet captures (pcap / pcapng) into Zeek logs such as conn, dns, http and ssl, plus CSV copies. Use it to review network activity from a capture, or as the input for RITA beaconing analysis.";
     public const string RitaUsage = "Analyses Zeek logs for command-and-control behaviour: beaconing, long connections, DNS tunnelling and connections to known threat intel. Use it after Zeek has processed a capture to find hosts worth investigating.";
+    public const string AwsCliUsage = "Reads an AWS account for Run a scan on the Cloud page. It only reads.";
+    public const string ProwlerUsage = "Runs security checks on an AWS account for Run a scan on the Cloud page.";
     public const string VolatilityUsage = "Analyses memory images (processes, network connections, loaded modules, injected code) with Volatility 3. Use it on RAM captures to find running malware or evidence that never reached disk.";
 
     /// <summary>"JLECmd.zip" becomes "JLECmd"; other names are returned unchanged.</summary>

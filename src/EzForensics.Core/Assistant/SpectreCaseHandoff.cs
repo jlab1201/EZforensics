@@ -46,7 +46,7 @@ public static class SpectreCaseHandoff
         return (new JsonObject { ["ezf_case_path"] = wsl, ["case_name"] = Path.GetFileName(root.TrimEnd('\\', '/')), ["files"] = files }, null, handed);
     }
 
-    /// <summary>The case's files except the app's own hidden folders (.ezassistant, .git, ...), in a stable order.</summary>
+    /// <summary>The case's files except the app's own hidden folders (.ezassistant, .git, ...) and the raw files of cloud profiles, in a stable order.</summary>
     internal static IEnumerable<string> Enumerate(string root)
     {
         var stack = new Stack<string>();
@@ -58,7 +58,7 @@ public static class SpectreCaseHandoff
             try
             {
                 foreach (var sub in Directory.EnumerateDirectories(d))
-                    if (!Path.GetFileName(sub).StartsWith('.')) stack.Push(sub);
+                    if (!Path.GetFileName(sub).StartsWith('.') && !Cloud.CloudPaths.IsRaw(root, sub)) stack.Push(sub);
                 foreach (var f in Directory.EnumerateFiles(d))
                     if (!Path.GetFileName(f).StartsWith('.')) result.Add(f);
             }

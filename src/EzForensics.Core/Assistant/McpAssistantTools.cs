@@ -43,8 +43,20 @@ public static class McpAssistantTools
 
         public async Task<ToolOutcome> RunAsync(ToolCall call, CancellationToken ct)
         {
+            if (NamesRaw(call.Input, Folder(call.Input))) return new ToolOutcome("The raw files of a cloud profile are not available. Use the profile's CSV files.", true);
             var r = await _call(Spec.Name, call.Input, _timeout, ct).ConfigureAwait(false);
             return new ToolOutcome(AssistantCaseTools.CapText(r.Text), r.IsError);
         }
+
+        /// <summary>File paths in a call are relative to this folder, so they are checked joined to it.</summary>
+        private static string? Folder(JsonObject input) => input["ezf_case_path"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+        private static bool NamesRaw(JsonNode? n, string? folder) => n switch
+        {
+            JsonObject o => o.Any(p => NamesRaw(p.Value, folder)),
+            JsonArray a => a.Any(x => NamesRaw(x, folder)),
+            JsonValue v => v.TryGetValue<string>(out var s) && (Cloud.CloudPaths.IsRaw(s) || folder != null && Cloud.CloudPaths.IsRaw(folder + "/" + s)),
+            _ => false,
+        };
     }
 }

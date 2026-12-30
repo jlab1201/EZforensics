@@ -144,7 +144,7 @@ public sealed class AssistantCaseTools : IDisposable, ICaseFiles
     private static List<string> EnumerateCsv(string caseDir)
     {
         var o = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        return Directory.EnumerateFiles(caseDir, "*.csv", o).Take(MaxEnumerated).ToList();
+        return Directory.EnumerateFiles(caseDir, "*.csv", o).Where(f => !Cloud.CloudPaths.IsRaw(caseDir, f)).Take(MaxEnumerated).ToList();
     }
 
     /// <summary>Path of <paramref name="full"/> relative to the case folder; null when it is not inside it.</summary>
@@ -169,6 +169,7 @@ public sealed class AssistantCaseTools : IDisposable, ICaseFiles
         file = file.Trim();
         if (file.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return (null, "Invalid file path.");
         if (Path.IsPathRooted(file) || file.Split('/', '\\').Contains("..")) return (null, "Use a path inside the case, relative to the case folder (see case_list_files).");
+        if (file.Contains(':')) return (null, "Invalid file path.");   // a stream name: another spelling of a file or folder
         string root, full;
         try
         {
@@ -177,6 +178,7 @@ public sealed class AssistantCaseTools : IDisposable, ICaseFiles
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return (null, "Invalid file path."); }
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return (null, "That path is outside the case.");
+        if (Cloud.CloudPaths.IsRaw(caseDir, full)) return (null, "The raw files of a cloud profile are not available. Use the profile's CSV files.");
         if (!full.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) return (null, "Only .csv files can be queried.");
         if (File.Exists(full)) return (full, null);
         // small models often give just the file name the view shows: accept it when exactly one case file has that name

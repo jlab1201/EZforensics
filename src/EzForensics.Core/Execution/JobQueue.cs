@@ -494,9 +494,10 @@ public sealed class JobQueue
         }
         catch (Exception ex)
         {
-            job.Log("ERROR: failed to start process: " + ex.Message);
+            var failure = ex is OutputWriteException ? ex.Message : "Failed to start process: " + ex.Message;
+            job.Log("ERROR: " + failure);
             job.EndUtc = DateTime.UtcNow;
-            job.StatusReason = "Failed to start process: " + ex.Message;
+            job.StatusReason = failure;
             job.State = JobState.Failed;
             return;
         }

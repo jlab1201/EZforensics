@@ -1,0 +1,127 @@
+{
+ "Records": [
+  {
+   "eventVersion": "1.09",
+   "eventID": "00000000-0000-0000-0000-000000000001",
+   "eventTime": "2026-12-01T10:00:00Z",
+   "eventName": "GetBucketAcl",
+   "eventSource": "s3.amazonaws.com",
+   "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.7",
+   "userAgent": "aws-cli/2",
+   "recipientAccountId": "123456789012",
+   "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::123456789012:user/USER",
+    "accountId": "123456789012",
+    "userName": "USER"
+   },
+   "requestParameters": {
+    "bucketName": "cloudmapper_demo"
+   },
+   "responseElements": null
+  },
+  {
+   "eventVersion": "1.09",
+   "eventID": "00000000-0000-0000-0000-000000000002",
+   "eventTime": "2026-12-01T11:00:00Z",
+   "eventName": "StopInstances",
+   "eventSource": "ec2.amazonaws.com",
+   "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.7",
+   "userAgent": "aws-cli/2",
+   "recipientAccountId": "123456789012",
+   "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::123456789012:user/USER",
+    "accountId": "123456789012",
+    "userName": "USER"
+   },
+   "requestParameters": {
+    "instancesSet": {
+     "items": [
+      {
+       "instanceId": "i-00000000000000001"
+      }
+     ]
+    }
+   },
+   "responseElements": null
+  },
+  {
+   "eventVersion": "1.09",
+   "eventID": "00000000-0000-0000-0000-000000000003",
+   "eventTime": "2026-12-01T12:00:00Z",
+   "eventName": "StopInstances",
+   "eventSource": "ec2.amazonaws.com",
+   "awsRegion": "eu-west-1",
+   "sourceIPAddress": "203.0.113.7",
+   "userAgent": "aws-cli/2",
+   "recipientAccountId": "123456789012",
+   "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::123456789012:user/USER",
+    "accountId": "123456789012",
+    "userName": "USER"
+   },
+   "requestParameters": {
+    "instancesSet": {
+     "items": [
+      {
+       "instanceId": "i-00000000000000001"
+      }
+     ]
+    }
+   },
+   "responseElements": null
+  },
+  {
+   "eventVersion": "1.09",
+   "eventID": "00000000-0000-0000-0000-000000000004",
+   "eventTime": "2026-12-01T13:00:00Z",
+   "eventName": "UpdateFunctionConfiguration20150331v2",
+   "eventSource": "lambda.amazonaws.com",
+   "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.7",
+   "userAgent": "aws-cli/2",
+   "recipientAccountId": "123456789012",
+   "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::123456789012:user/USER",
+    "accountId": "123456789012",
+    "userName": "USER"
+   },
+   "requestParameters": {
+    "functionName": "invpclambda",
+    "environment": {
+     "variables": {
+      "DB": "S3CRET"
+     }
+    }
+   },
+   "responseElements": null
+  },
+  {
+   "eventVersion": "1.09",
+   "eventID": "00000000-0000-0000-0000-000000000005",
+   "eventTime": "2026-12-01T14:00:00Z",
+   "eventName": "GetSecretValue",
+   "eventSource": "secretsmanager.amazonaws.com",
+   "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.7",
+   "userAgent": "aws-cli/2",
+   "recipientAccountId": "123456789012",
+   "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::123456789012:user/USER",
+    "accountId": "123456789012",
+    "userName": "USER"
+   },
+   "requestParameters": {
+    "secretId": "demo-secret"
+   },
+   "responseElements": null,
+   "errorCode": "AccessDenied"
+  }
+ ]
+}

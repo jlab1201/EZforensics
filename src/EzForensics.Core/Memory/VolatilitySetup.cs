@@ -5,11 +5,12 @@ using EzForensics.Core.Plaso;
 namespace EzForensics.Core.Memory;
 
 /// <summary>One install step, run as a JobQueue job (logged, in the Jobs list on Ingest, in the run manifest).</summary>
-public sealed record VolatilitySetupStep(string ToolId, string Exe, IReadOnlyList<string> Args, string Label, TimeSpan Timeout, string? ExeVersion = null)
+public sealed record VolatilitySetupStep(string ToolId, string Exe, IReadOnlyList<string> Args, string Label, TimeSpan Timeout, string? ExeVersion = null, string? PipConfig = null)
 {
     public JobSpec ToJobSpec(string outputDir) =>
         new(ToolId, Path.GetFileName(Exe), Args, outputDir, Label, "Maintenance", ExePath: Exe, Timeout: Timeout, ExeVersion: ExeVersion,
-            Environment: new Dictionary<string, string> { ["PYTHONNOUSERSITE"] = "1", ["PYTHONUNBUFFERED"] = "1" });
+            Environment: PipConfig == null ? new Dictionary<string, string> { ["PYTHONNOUSERSITE"] = "1", ["PYTHONUNBUFFERED"] = "1" }
+                : new Dictionary<string, string> { ["PYTHONNOUSERSITE"] = "1", ["PYTHONUNBUFFERED"] = "1", ["PIP_CONFIG_FILE"] = PipConfig });
 }
 
 /// <summary>

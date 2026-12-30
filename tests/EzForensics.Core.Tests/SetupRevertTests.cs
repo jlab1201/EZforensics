@@ -23,6 +23,7 @@ public sealed class SetupRevertTests : IDisposable
             PythonDir = Path.Combine(_root, "plaso", "python"),
             PlasoVenv = Path.Combine(_root, "plaso", "venv"),
             VolatilityRoot = Path.Combine(_root, "volatility"),
+            ProwlerVenv = Path.Combine(_root, "prowler", "venv"),
             WslRoot = Path.Combine(_root, "wsl"),
             DistroInstallDir = Path.Combine(_root, "wsl", "EzForensics"),
         };
@@ -64,6 +65,16 @@ public sealed class SetupRevertTests : IDisposable
     }
 
     [Fact]
+    public void The_private_Python_stays_while_Prowler_runs_on_it()
+    {
+        var before = SetupSnapshot.Take(_p, ezDistroExists: false);
+        Make(_p.PythonDir);
+        Make(_p.ProwlerVenv);
+        SetupRevert.Targets(new[] { Step(SetupStepKind.ProvisionPython, SetupStepState.Done) }, _p, before)
+            .Select(x => x.Path).Should().NotContain(SetupRevert.Norm(_p.PythonDir));
+    }
+
+    [Fact]
     public void Folders_that_existed_before_the_setup_are_kept_even_when_the_step_ran()
     {
         Make(_p.DotnetDir);
@@ -98,7 +109,7 @@ public sealed class SetupRevertTests : IDisposable
         var p2 = new SetupRevertPaths
         {
             DataRoot = _p.DataRoot, ToolsRoot = Path.Combine(_outside, "Tools"), DotnetDir = Path.Combine(_outside, "dotnet"), PlasoRoot = _p.PlasoRoot,
-            PythonDir = _p.PythonDir, PlasoVenv = _p.PlasoVenv, VolatilityRoot = _p.VolatilityRoot, WslRoot = _p.WslRoot,
+            PythonDir = _p.PythonDir, PlasoVenv = _p.PlasoVenv, VolatilityRoot = _p.VolatilityRoot, ProwlerVenv = _p.ProwlerVenv, WslRoot = _p.WslRoot,
             DistroInstallDir = _p.DistroInstallDir,
         };
         Make(p2.DotnetDir);

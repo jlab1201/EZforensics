@@ -6,6 +6,9 @@ namespace EzForensics.Core.Execution;
 
 public sealed record ProcessResult(int ExitCode, bool TimedOut, bool Cancelled);
 
+/// <summary>A process ran, but its output could not be written to the file it was to go to.</summary>
+public sealed class OutputWriteException(string message, Exception inner) : IOException(message, inner);
+
 public static class ProcessRunner
 {
     private static readonly Regex Ansi = new(
@@ -28,10 +31,13 @@ public static class ProcessRunner
 
     /// <param name="onLine">(isStdErr, line)</param>
     /// <param name="stdoutPath">When set, raw stdout is copied to this file byte for byte (not passed to <paramref name="onLine"/>).</param>
+    /// <param name="prepareEnvironment">Changes the process's whole environment (inherited variables included) just before it starts.</param>
+    /// <exception cref="OutputWriteException"><paramref name="stdoutPath"/> could not be written, as on a full disk.</exception>
     public static async Task<ProcessResult> RunAsync(
         string exePath, IReadOnlyList<string> args, string? workingDir,
         Action<bool, string> onLine, TimeSpan timeout, CancellationToken ct,
-        IReadOnlyDictionary<string, string>? environment = null, string? stdoutPath = null)
+        IReadOnlyDictionary<string, string>? environment = null, string? stdoutPath = null,
+        Action<IDictionary<string, string?>>? prepareEnvironment = null)
     {
         // wsl.exe may write its own messages as UTF-16LE even with WSL_UTF8=1 (older builds): detect it per stream.
         var outEncoding = Runtimes.WslOutputEncoding.IsWslExe(exePath) ? Runtimes.WslOutputEncoding.Instance : Encoding.UTF8;
@@ -48,6 +54,7 @@ public static class ProcessRunner
         if (!string.IsNullOrEmpty(workingDir)) psi.WorkingDirectory = workingDir;
         foreach (var a in args) psi.ArgumentList.Add(a);
         if (environment != null) foreach (var (k, v) in environment) psi.Environment[k] = v;
+        prepareEnvironment?.Invoke(psi.Environment);
 
         using var proc = new Process { StartInfo = psi };
         var gate = new object();
@@ -62,14 +69,25 @@ public static class ProcessRunner
         proc.ErrorDataReceived += (_, e) => Handle(true, e.Data);
 
         // Raw stdout capture: the file is created before the process starts so a failed open never leaves a running process behind.
+        // Unbuffered: a write fails in the copy, not later when the file is closed.
         await using var stdoutFile = stdoutPath != null
-            ? new FileStream(stdoutPath, FileMode.Create, FileAccess.Write, FileShare.Read, 1 << 16, FileOptions.Asynchronous)
+            ? new FileStream(stdoutPath, FileMode.Create, FileAccess.Write, FileShare.Read, 0, FileOptions.Asynchronous)
             : null;
         Task stdoutCopy = Task.CompletedTask;
+        async Task CopyAsync()
+        {
+            try { await proc.StandardOutput.BaseStream.CopyToAsync(stdoutFile!).ConfigureAwait(false); }
+            catch (Exception ex)
+            {
+                // nobody reads the rest: the process would wait for ever on a full pipe
+                await KillTreeAsync(proc).ConfigureAwait(false);
+                throw new OutputWriteException($"The output could not be written to {stdoutPath}. {ex.Message}", ex);
+            }
+        }
 
         proc.Start();
         try { proc.StandardInput.Close(); } catch { }
-        if (stdoutFile != null) stdoutCopy = proc.StandardOutput.BaseStream.CopyToAsync(stdoutFile);
+        if (stdoutFile != null) stdoutCopy = CopyAsync();
         else proc.BeginOutputReadLine();
         proc.BeginErrorReadLine();
 
@@ -102,9 +120,8 @@ public static class ProcessRunner
         {
             // EOF arrives once the process (tree) is gone; bounded in case an orphan holds the pipe open.
             await Task.WhenAny(stdoutCopy, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
-            try { if (stdoutCopy.IsCompleted) await stdoutCopy.ConfigureAwait(false); else _ = stdoutCopy.ContinueWith(t => _ = t.Exception, TaskScheduler.Default); }
-            catch (Exception) { }
-            try { await stdoutFile.FlushAsync().ConfigureAwait(false); } catch (Exception) { }
+            if (stdoutCopy.IsCompleted) await stdoutCopy.ConfigureAwait(false);
+            else _ = stdoutCopy.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
         }
 
         int code;

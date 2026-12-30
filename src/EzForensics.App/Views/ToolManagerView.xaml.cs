@@ -49,13 +49,15 @@ public partial class ToolManagerView : UserControl
         "Zeek" => ZeekCard,
         "Rita" => RitaCard,
         "Volatility" => VolatilityCard,
+        "AwsCli" => AwsCliCard,
+        "Prowler" => ProwlerCard,
         _ => null,
     };
 
     private void ApplySection()
     {
         if (RootPanel == null) return;
-        var cards = new FrameworkElement[] { PlasoCard, PlasoOptionsCard, ZeekCard, RitaCard, VolatilityCard };
+        var cards = new FrameworkElement[] { PlasoCard, PlasoOptionsCard, ZeekCard, RitaCard, VolatilityCard, AwsCliCard, ProwlerCard };
         var wanted = CardOf(Section);
         foreach (UIElement child in RootPanel.Children)
         {

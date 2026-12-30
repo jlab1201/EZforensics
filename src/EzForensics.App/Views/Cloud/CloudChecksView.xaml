@@ -1,0 +1,112 @@
+<UserControl x:Class="EzForensics.App.Views.Cloud.CloudChecksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="CloudStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="CellText" TargetType="TextBlock">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+            <Style x:Key="Label" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,0,10,10"/>
+            </Style>
+            <!-- text from the Prowler files: plain, never a link -->
+            <Style x:Key="Value" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="350"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding CountText}" Style="{DynamicResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="Cloud.CheckCount"/>
+            <Grid>
+                <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" SelectionMode="Single"
+                          CanUserSortColumns="False" CanUserReorderColumns="False" RowHeight="26"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                          AutomationProperties.AutomationId="Cloud.Checks" AutomationProperties.Name="Failed checks">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Severity" Width="112" ClipboardContentBinding="{Binding Severity}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource CloudSeverityBar}"/>
+                                        <TextBlock Text="{Binding Severity}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Failed check" Binding="{Binding Title}" Width="*" MinWidth="180" ElementStyle="{StaticResource CellText}"/>
+                        <DataGridTextColumn Header="Resource" Binding="{Binding Resource}" Width="220" ElementStyle="{StaticResource CellText}"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="140" ElementStyle="{StaticResource CellText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="{Binding EmptyText}" Style="{DynamicResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding EmptyText, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="Cloud.NoChecks"/>
+            </Grid>
+        </DockPanel>
+
+        <Border Grid.Column="2" Style="{DynamicResource Card}" Padding="0" AutomationProperties.AutomationId="Cloud.Check">
+            <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedRow.Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" MaxHeight="80" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.AutomationId="Cloud.Check.Title"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0" DataContext="{Binding SelectedRow}">
+                            <Border Style="{StaticResource CloudSeverityBar}"/>
+                            <TextBlock Text="{Binding Severity}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="Resource"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding SelectedRow.Resource}" AutomationProperties.AutomationId="Cloud.Check.Resource"/>
+                            <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Why it failed" Visibility="{Binding Reason, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Reason}" Visibility="{Binding Reason, Converter={StaticResource BoolToVis}}"
+                                       AutomationProperties.AutomationId="Cloud.Check.Reason"/>
+                            <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Why it matters"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Meaning}" AutomationProperties.AutomationId="Cloud.Check.Meaning"/>
+                            <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="How to fix"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Fix}" AutomationProperties.AutomationId="Cloud.Check.Fix"/>
+                        </Grid>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Show in graph" Command="{Binding ShowInGraphCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="Cloud.Check.ShowInGraph"/>
+                            <Button Content="Show resource" Command="{Binding ShowResourceCommand}" Margin="0,0,0,8" AutomationProperties.AutomationId="Cloud.Check.ShowResource"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding NotShownReason}" Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Visibility="{Binding NotShownReason, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="Cloud.Check.NotShown"/>
+                        <Button Content="Add as finding" Style="{DynamicResource AccentButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                Command="{Binding AddFindingCommand}" AutomationProperties.AutomationId="Cloud.Check.AddFinding"/>
+                        <TextBlock Text="{Binding Status}" Style="{DynamicResource Caption}" Margin="0,8,0,0"
+                                   Visibility="{Binding Status, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="Cloud.Check.Status"/>
+                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Error}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Visibility="{Binding Error, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="Cloud.Check.Error"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

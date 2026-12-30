@@ -1,0 +1,11 @@
+{
+ "NatGateways": [
+  {
+   "NatGatewayId": "nat-00000001",
+   "VpcId": "vpc-12345678",
+   "SubnetId": "subnet-00000001",
+   "State": "available",
+   "CreateTime": "2020-01-01T00:00:00+00:00"
+  }
+ ]
+}

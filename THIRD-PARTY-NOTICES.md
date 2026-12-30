@@ -11,6 +11,8 @@ These are **not bundled**. The setup wizard downloads them to your machine, from
 | Eric Zimmerman's tools | MIT | https://github.com/EricZimmerman |
 | log2timeline / plaso | Apache 2.0 | https://github.com/log2timeline/plaso/blob/main/LICENSE |
 | Volatility 3 | Volatility Software License 1.0 | https://github.com/volatilityfoundation/volatility3/blob/develop/LICENSE.txt |
+| AWS CLI v2 (installed from the Tools page) | Apache 2.0 | https://github.com/aws/aws-cli/blob/v2/LICENSE.txt |
+| Prowler (installed from the Tools page) | Apache 2.0 | https://github.com/prowler-cloud/prowler/blob/master/LICENSE |
 | Zeek | BSD 3-Clause | https://github.com/zeek/zeek/blob/master/COPYING |
 | RITA | GPL-3.0 | https://github.com/activecm/rita/blob/main/LICENSE |
 | ClickHouse (used by RITA) | Apache 2.0 | https://github.com/ClickHouse/ClickHouse/blob/master/LICENSE |
@@ -43,8 +45,9 @@ These are **not bundled**. The setup wizard downloads them to your machine, from
 | Sylvan.Data.Csv | 1.4.4 | MIT | https://github.com/MarkPflug/Sylvan |
 | System.Numerics.Tensors | 8.0.0 | MIT | https://github.com/dotnet/runtime |
 | System.Security.Cryptography.ProtectedData | 8.0.0 | MIT | https://github.com/dotnet/runtime |
+| System.Text.Json | 10.0.16 | MIT | https://github.com/dotnet/runtime |
 | Velopack | 1.2.161 | MIT | https://github.com/velopack/velopack |
-| YamlDotNet | 18.1.0 | MIT | https://github.com/aaubry/YamlDotNet |
+| YamlDotNet | 18.1.2 | MIT | https://github.com/aaubry/YamlDotNet |
 
 The Explore hex viewer is written in-house; no third-party hex control is used.
 

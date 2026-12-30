@@ -4,6 +4,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EzForensics.App.Services;
+using EzForensics.App.ViewModels.Cloud;
 using EzForensics.App.ViewModels.Explore;
 using EzForensics.App.ViewModels.Findings;
 using EzForensics.App.ViewModels.Learn;
@@ -137,27 +138,29 @@ public sealed partial class ShellViewModel : ObservableObject
         Triage = new TriageViewModel();
         Tools = new ToolsViewModel();
         Results = new ResultsViewModel();
+        Cloud = new CloudViewModel(() => CaseDir, Results, Tools.Manager.AwsCli, Tools.Manager.Prowler);
         Explore = new ExploreViewModel();
         Findings = new FindingsViewModel(() => CaseDir);
         Learn = new LearnViewModel();
         Settings = new SettingsViewModel();
         Assistant = new AssistantChatViewModel(s.Settings, new ApiKeyStore(), s.CreateHttpClient, () => CaseDir, () => CurrentPage,
-            allPages: () => new PageViewModel[] { Triage, Results, Explore, Findings, Learn, Tools, Settings }, localAi: s.LocalAi);
+            allPages: () => new PageViewModel[] { Triage, Results, Cloud, Explore, Findings, Learn, Tools, Settings }, localAi: s.LocalAi);
         Findings.AskSpectreHandler = Assistant.Ask;
 
-        // Top: Ingest, Analyze, Explore, Review. Bottom zone: AI (the Learn page), Tools, Options.
+        // Top: Ingest, Analyze, Cloud, Explore, Review. Bottom zone: AI (the Learn page), Tools, Options.
         Items = new ObservableCollection<NavItem>
         {
             new(PageNames.Ingest, "", Triage),
             new("Analyze", "", Results),
+            new(PageNames.Cloud, "\uE753", Cloud),
             new(PageNames.Explore, "", Explore),
             new(PageNames.Findings, "", Findings),
             new(PageNames.Learn, "", Learn),
             new("Tools", "", Tools),
             new("Options", "", Settings),
         };
-        MainItems = new ObservableCollection<NavItem>(Items.Take(4));
-        FooterItems = new ObservableCollection<NavItem>(Items.Skip(4));
+        MainItems = new ObservableCollection<NavItem>(Items.Take(5));
+        FooterItems = new ObservableCollection<NavItem>(Items.Skip(5));
         _jobsItem = Items.First(i => i.Page == Triage);
         AiItem = Items.First(i => i.Page == Learn);
         ToolsItem = Items.First(i => i.Page == Tools);
@@ -283,6 +286,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public TriageViewModel Triage { get; }
     public ToolsViewModel Tools { get; }
     public ResultsViewModel Results { get; }
+    public CloudViewModel Cloud { get; }
     public ExploreViewModel Explore { get; }
     public FindingsViewModel Findings { get; }
     public LearnViewModel Learn { get; }

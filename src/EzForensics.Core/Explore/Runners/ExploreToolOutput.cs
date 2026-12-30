@@ -46,6 +46,10 @@ internal static class ExploreToolProcess
                     (isErr, line) => { if (isErr && err.Length < MaxStderrChars) err.AppendLine(line); },
                     timeout, ct, stdoutPath: tmp).ConfigureAwait(false);
             }
+            catch (OutputWriteException ex)
+            {
+                return new(tool, version, "", -1, false, false, ex.Message, null, now);
+            }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
             {
                 return new(tool, version, "", -1, false, false, $"Could not start {Path.GetFileName(exe)}: {ex.Message}", null, now);

@@ -18,8 +18,7 @@ public sealed partial class FindingsViewModel : IEvidencePanelHost
     string? IEvidencePanelHost.CaseFolder => CaseDir;
     string IEvidencePanelHost.ExaminerName => Examiner;
 
-    string? IEvidencePanelHost.SystemOf(string casePath) =>
-        _hostInfo is { } info ? info.HostForCasePath(casePath) ?? info.SingleSystem : null;
+    string? IEvidencePanelHost.SystemOf(string casePath) => _hostInfo?.SourceOf(casePath);
 
     IReadOnlyList<SpectreEvidenceFlag> IEvidencePanelHost.EvidenceFlagsOf(IReadOnlyCollection<string> findingIds)
     {

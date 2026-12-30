@@ -29,6 +29,7 @@ namespace EzForensics.Core.Execution;
 /// <param name="StdoutPath">When set, the process's raw stdout is written to this file byte for byte (e.g. Volatility's CSV); only stderr
 /// goes to the job log and <see cref="Job.Output"/>. Null = stdout is logged as usual.</param>
 /// <param name="Hidden">Runs through the queue (ordering, Exclusive, Cancel, manifest) but is not listed in the Jobs list and not counted in the Jobs badge; its page shows its own progress.</param>
+/// <param name="NoRetry">The job can't be run again from its spec (a cloud scan's access is gone when it ends), see <see cref="Job.CanRetry"/>.</param>
 /// <param name="InProcess">Makes this an in-process job: no tool is located and no process is started; the queue runs this delegate in the job's
 /// slot (<see cref="Exclusive"/>, parallelism, Cancel, log, manifest record and Jobs list all work as for any job). The delegate logs through
 /// <see cref="JobPostProcessContext.Log"/> and may set <see cref="JobPostProcessContext.Summary"/>; an exception fails the job, cancellation cancels it
@@ -57,7 +58,8 @@ public sealed record JobSpec(
     bool PrepareOutsideSlot = false,
     Action<Job>? Enqueued = null,
     Func<JobPostProcessContext, CancellationToken, Task>? InProcess = null,
-    bool Hidden = false);
+    bool Hidden = false,
+    bool NoRetry = false);
 
 /// <summary>
 /// New-layout output of one job: the tool writes into <see cref="StagingDir"/> (a hidden <c>&lt;case&gt;\.ezstaging\...</c> folder, so
@@ -123,6 +125,8 @@ public sealed class JobPostProcessContext
     public void SetDetail(string key, string value) => Job.SetDetail(key, value);
     /// <summary>Tool logging is set to Debug (Options > Installation): write the extra "# Debug:" detail (<see cref="ToolDebugLog"/>).</summary>
     public bool Debug => Job.DebugLogging;
+    /// <summary>In-process jobs: what the job's status shows while it runs.</summary>
+    public void Progress(string text) => Job.StatusReason = text;
     /// <summary>In-process jobs (<see cref="JobSpec.InProcess"/>): short result text shown as the job's status when it succeeds.</summary>
     public string? Summary { get; set; }
 }

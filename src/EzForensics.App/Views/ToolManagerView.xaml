@@ -49,6 +49,116 @@
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="Padding" Value="8,4"/>
         </Style>
+        <!-- the AWS CLI and Prowler cards (CloudToolCardViewModel) -->
+        <DataTemplate x:Key="CloudToolCard">
+            <StackPanel>
+            <DockPanel Margin="0,0,0,10">
+                <Border DockPanel.Dock="Right" VerticalAlignment="Top" Padding="10,2">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Chip}">
+                            <Setter Property="Background" Value="{DynamicResource Brush.SurfaceAlt}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="Installed">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.SuccessBg}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="UpdateAvailable">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.InfoBg}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="NotInstalled">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.WarningBg}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding StatusLabel}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Caption}" AutomationProperties.AutomationId="{Binding Name, StringFormat=ToolManager.{0}.Status}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="Installed">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="UpdateAvailable">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Info}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="NotInstalled">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource Brush.Control}" Margin="10,0,0,0">
+                        <TextBlock Text="Cloud" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.TextSecondary}"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+                <TabControl Style="{StaticResource FlatTabs}">
+                    <TabItem Header="Overview">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Forensic Value" Style="{StaticResource SectionTitle}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource Tile}">
+                                <TextBlock Text="{Binding Usage}" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Release">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Installed" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Style="{StaticResource InfoGlyph}" ToolTip="{Binding SourceHelp}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource Tile}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Version" Style="{StaticResource Caption}" Margin="0,0,16,6"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding VersionText}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="1" Text="Tested" Style="{StaticResource Caption}" Margin="0,0,16,6"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TestedText, Mode=OneWay}" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="2" Text="Location" Style="{StaticResource Caption}" Margin="0,0,16,0"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LocationText}" FontFamily="{DynamicResource Font.Mono}" FontSize="{DynamicResource FontSize.Mono}"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding LocationText}"/>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="Manage" Style="{StaticResource SectionTitle}"/>
+                            <Border Style="{StaticResource Tile}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Install or update it from the Tools table on the Overview tab." Style="{StaticResource Caption}" Margin="0,10,0,0"/>
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,6,6"
+                                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Content="Detect again" Command="{Binding DetectCommand}" Margin="0,0,6,6"/>
+                                        <Button Content="Uninstall" Command="{Binding UninstallCommand}" Margin="0,0,6,6" Style="{StaticResource SubtleButton}"
+                                                Visibility="{Binding ShowUninstall, Converter={StaticResource BoolToVis}}"/>
+                                    </WrapPanel>
+                                    <StackPanel Margin="0,2,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding StepText}" Style="{StaticResource Caption}"/>
+                                        <ProgressBar Height="4" Margin="0,4,0,0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding ProgressIndeterminate, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Tile}" Visibility="{Binding Log, Converter={StaticResource BoolToVis}}">
+                                <c:LogConsole Buffer="{Binding Log}" Height="160"/>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
         <StackPanel x:Name="RootPanel">
@@ -988,6 +1098,11 @@
                     </TabControl>
                 </StackPanel>
             </Border>
+
+            <ContentControl x:Name="AwsCliCard" Margin="0,0,0,14" Content="{Binding AwsCli}" ContentTemplate="{StaticResource CloudToolCard}" Focusable="False"
+                            AutomationProperties.AutomationId="ToolManager.AwsCli" AutomationProperties.Name="AWS CLI"/>
+            <ContentControl x:Name="ProwlerCard" Margin="0,0,0,14" Content="{Binding Prowler}" ContentTemplate="{StaticResource CloudToolCard}" Focusable="False"
+                            AutomationProperties.AutomationId="ToolManager.Prowler" AutomationProperties.Name="Prowler"/>
 
             <!-- every catalog tool and its download, plus the maps / batch files sync (one table) -->
             <TextBlock Text="Tools" Style="{StaticResource SectionTitle}"/>

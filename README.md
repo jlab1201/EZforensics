@@ -28,6 +28,7 @@ What EZ Forensics gives you:
 
 - **Ingest**: point it at the evidence. It finds the artifacts and runs the right tools.
 - **Analyze**: the results table, computer details and the process tree.
+- **Cloud**: see what is in a cloud account, from a read-only scan or from exported files.
 - **Explore**: look inside any file in the case without running it.
 - **Review**: findings, key events, the story and the report.
 - **AI**, **Tools** and **Options**: at the bottom of the left menu. AI holds Spectre's knowledge base.
@@ -94,6 +95,19 @@ What EZ Forensics gives you:
   - Wrong parents, for example svchost.exe not started by services.exe.
   - Encoded or obfuscated command lines.
 - **Click a process** to see its network connections, files, registry keys, modules and scripts. Every flag shows the row it came from.
+
+### Cloud
+
+- **Run a scan:** reads the account's resources, the last 90 days of activity logs (CloudTrail event history) and, with Prowler, its security checks. It only reads and changes nothing in the account.
+- **Access:** an AWS sign-in already on the computer, or access keys. Keys are used for that one scan and are not saved. The app shows the read-only policy (or a CloudShell script) to set up, and the commands to remove it later.
+- **Security checks need more access:** Prowler's policy also allows reading log contents and container images.
+- **Import files:** choose a folder or archive with AWS configuration files (JSON from the AWS CLI), CloudTrail logs and Prowler results. Each import becomes its own profile in the case. Files it can't read are listed with the reason.
+- **Resources:** every resource in one table, with a tree that shows what sits where. Click one to see its settings, related resources, activity and failed checks.
+- **Graph:** one view per service (IAM, Network, Compute, Data, Logging) that opens and closes like the process tree.
+- **Security checks:** failed Prowler checks with how to fix them. Add one to your findings with a click.
+- **Secrets:** passwords and keys in settings are hidden until you click them. Secrets typed into free text, such as a command line, can't always be recognised.
+- **AWS CLI and Prowler:** install them from the Tools page or from the scan window. A scan needs the AWS CLI; Prowler is only for security checks and needs Windows long paths turned on. Importing files needs neither.
+- AWS only for now, and a scan works with standard AWS regions only (not GovCloud or China).
 
 ### Explore
 

@@ -129,6 +129,8 @@ public sealed class CaseIndex
     public IReadOnlyList<ManifestSource> Sources => _sources;
     /// <summary>Host folders of the case (from the manifests and from layout v2 folders).</summary>
     public IReadOnlyList<string> Hosts { get; private set; } = Array.Empty<string>();
+    /// <summary>Folders that hold a cloud profile (<c>&lt;case&gt;\&lt;Profile&gt;\Cloud</c>). A profile is not a computer, so it is not in <see cref="Hosts"/>.</summary>
+    public IReadOnlyList<string> CloudProfiles { get; private set; } = Array.Empty<string>();
 
     /// <summary>Folders that are case-level (never host folders).</summary>
     public static readonly IReadOnlySet<string> CaseLevelFolders =
@@ -146,7 +148,7 @@ public sealed class CaseIndex
     {
         var set = new HashSet<string>(TriageRules.LoadEmbedded().Select(r => r.Category), StringComparer.OrdinalIgnoreCase)
         {
-            "Persistence", "Network", "Accounts", "Logins", "ShellHistory", "Services", "ScheduledTasks", "Packages", "SystemInfo", "Memory", "Processes",
+            "Persistence", "Network", "Accounts", "Logins", "ShellHistory", "Services", "ScheduledTasks", "Packages", "SystemInfo", "Memory", "Processes", Cloud.CloudPaths.Category,
         };
         set.RemoveWhere(string.IsNullOrWhiteSpace);
         return set;
@@ -154,6 +156,11 @@ public sealed class CaseIndex
 
     /// <summary>Category folder names EZ Forensics writes (triage rules + Persistence, Network and the native parsers' categories).</summary>
     public static bool IsKnownCategory(string? name) => name != null && Categories.Value.Contains(name);
+
+    private static bool IsCloud(string? name) => string.Equals(name, Cloud.CloudPaths.Category, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Layout v1 had category folders at the top of the case, but never "Cloud": a top folder with that name is a computer.</summary>
+    private static bool IsLegacyCategory(string name) => IsKnownCategory(name) && !IsCloud(name);
 
     public static CaseIndex Load(string caseDir)
     {
@@ -334,6 +341,7 @@ public sealed class CaseIndex
     private void DetectLayout()
     {
         var hosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var profiles = new List<string>();
         bool newFolders = false;
         try
         {
@@ -341,10 +349,15 @@ public sealed class CaseIndex
             {
                 var name = Path.GetFileName(d);
                 if (CaseLevelFolders.Contains(name)) continue;
-                if (IsKnownCategory(name)) { HasLegacyOutputs = true; continue; }
+                if (IsLegacyCategory(name)) { HasLegacyOutputs = true; continue; }
                 try
                 {
-                    if (Directory.EnumerateDirectories(d).Any(sub => IsKnownCategory(Path.GetFileName(sub)))) { newFolders = true; if (!IsCaseWideFolder(name)) hosts.Add(name); }
+                    var categories = Directory.EnumerateDirectories(d).Select(sub => Path.GetFileName(sub)).Where(IsKnownCategory).ToList();
+                    if (categories.Count == 0) continue;
+                    newFolders = true;
+                    if (IsCaseWideFolder(name)) continue;
+                    if (categories.Any(IsCloud)) profiles.Add(name);
+                    if (!categories.All(IsCloud)) hosts.Add(name);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
@@ -353,6 +366,7 @@ public sealed class CaseIndex
         foreach (var s in _sources) if (!string.IsNullOrEmpty(s.Host) && !IsCaseWideFolder(s.Host)) hosts.Add(s.Host);
         foreach (var (_, m) in _manifests) foreach (var j in m.Jobs) if (!string.IsNullOrEmpty(j.Host) && !IsCaseWideFolder(j.Host)) hosts.Add(j.Host!);
         Hosts = hosts.OrderBy(h => h, StringComparer.OrdinalIgnoreCase).ToList();
+        CloudProfiles = profiles.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
 
         var marker = CaseLayout.ReadMarker(CaseDir);
         if (marker != null && Enum.IsDefined(typeof(CaseLayoutVersion), marker.LayoutVersion)) LayoutVersion = (CaseLayoutVersion)marker.LayoutVersion;
@@ -371,6 +385,7 @@ public sealed class CaseIndex
         var name = Path.GetFileName(full);
         var (pathLayout, host, category, folderTool) = FromPath(rel);
         var caseWide = pathLayout == CaseLayoutVersion.HostArtifact && host == null;
+        if (IsCloud(category)) host = null;   // the folder is a profile, not a computer
 
         if (_byPath.TryGetValue(full, out var e) && StillMatches(full, e))
         {
@@ -442,9 +457,9 @@ public sealed class CaseIndex
         // <case>\_Case\<Category>\file: layout v2 results across all hosts (no host)
         if (segs.Length == 3 && IsCaseWideFolder(segs[0]) && IsKnownCategory(segs[1]))
             return (CaseLayoutVersion.HostArtifact, null, segs[1], null);
-        if (segs.Length == 3 && IsKnownCategory(segs[1]) && !IsKnownCategory(segs[0]) && !CaseLevelFolders.Contains(segs[0]))
+        if (segs.Length == 3 && IsKnownCategory(segs[1]) && !IsLegacyCategory(segs[0]) && !CaseLevelFolders.Contains(segs[0]))
             return (CaseLayoutVersion.HostArtifact, segs[0], segs[1], null);
-        if (segs.Length >= 3 && IsKnownCategory(segs[0]) && !segs[0].Equals("SystemInfo", StringComparison.OrdinalIgnoreCase))
+        if (segs.Length >= 3 && IsLegacyCategory(segs[0]) && !segs[0].Equals("SystemInfo", StringComparison.OrdinalIgnoreCase))
             return (CaseLayoutVersion.Legacy, null, segs[0], LegacyToolId(segs[0], segs[1]));
         return (CaseLayoutVersion.Unknown, null, null, null);
     }

@@ -727,30 +727,6 @@
             </Grid>
         </DataTemplate>
 
-        <!-- floating "glass" chip over the canvas: a translucent Surface layer with a soft shadow under opaque content (text stays crisp) -->
-        <Style x:Key="GlassChip" TargetType="ContentControl">
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="Padding" Value="3"/>
-            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Grid>
-                            <Border CornerRadius="8" Background="{DynamicResource Brush.Surface}" Opacity="0.92">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.25"/>
-                                </Border.Effect>
-                            </Border>
-                            <Border CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
-                                <ContentPresenter/>
-                            </Border>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- the Navigator panel: like GlassChip (rounded corners, border, soft shadow) but fully opaque, so the graph never shows through -->
         <Style x:Key="SolidPanel" TargetType="ContentControl" BasedOn="{StaticResource GlassChip}">
             <Setter Property="Template">

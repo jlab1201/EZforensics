@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- the colour of a service; the DataContext has Service -->
+    <Style x:Key="CloudFill" TargetType="Shape">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Role.Other}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Service}" Value="Account"><Setter Property="Fill" Value="{DynamicResource Brush.Role.System}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Service}" Value="IAM"><Setter Property="Fill" Value="{DynamicResource Brush.Role.Admin}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Service}" Value="Network"><Setter Property="Fill" Value="{DynamicResource Brush.Role.Desktop}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Service}" Value="Compute"><Setter Property="Fill" Value="{DynamicResource Brush.Role.Shells}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Service}" Value="Data"><Setter Property="Fill" Value="{DynamicResource Brush.Role.Services}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Service}" Value="Logging"><Setter Property="Fill" Value="{DynamicResource Brush.Role.Security}"/></DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- the service marker of a resource -->
+    <Style x:Key="CloudDot" TargetType="Rectangle" BasedOn="{StaticResource CloudFill}">
+        <Setter Property="Width" Value="8"/>
+        <Setter Property="Height" Value="8"/>
+        <Setter Property="RadiusX" Value="1"/>
+        <Setter Property="RadiusY" Value="1"/>
+        <Setter Property="Margin" Value="2,0,10,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="45"/></Setter.Value></Setter>
+    </Style>
+
+    <!-- the bar before a failed check or a count; the DataContext has Severity -->
+    <Style x:Key="CloudSeverityBar" TargetType="Border">
+        <Setter Property="Width" Value="4"/>
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="CornerRadius" Value="2"/>
+        <Setter Property="Margin" Value="0,0,7,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Severity.Info}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Severity}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            <DataTrigger Binding="{Binding Severity}" Value="Critical"><Setter Property="Background" Value="{DynamicResource Brush.Severity.Critical}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Severity}" Value="High"><Setter Property="Background" Value="{DynamicResource Brush.Severity.High}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Severity}" Value="Medium"><Setter Property="Background" Value="{DynamicResource Brush.Severity.Medium}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Severity}" Value="Low"><Setter Property="Background" Value="{DynamicResource Brush.Severity.Low}"/></DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

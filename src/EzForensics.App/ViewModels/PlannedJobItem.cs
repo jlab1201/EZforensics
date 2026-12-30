@@ -111,7 +111,7 @@ public sealed partial class PlannedJobItem : ObservableObject, IJobListRow
     public Job? LatestJob => Job;
     /// <summary>Cancel applies while the latest job is queued or running; Retry once it has finished.</summary>
     public bool CanCancelJob => LatestJob is { IsFinished: false };
-    public bool CanRetryJob => LatestJob is { IsFinished: true };
+    public bool CanRetryJob => LatestJob is { CanRetry: true };
     /// <summary>Duration column (live while the job runs; <see cref="TickDuration"/> refreshes it).</summary>
     public string Duration => LatestJob is { } j ? JobRow.FormatDuration(j) : "";
     public string Result => LatestJob?.StatusReason ?? NotQueuedReason ?? "";

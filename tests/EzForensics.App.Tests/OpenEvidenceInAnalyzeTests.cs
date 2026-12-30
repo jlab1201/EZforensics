@@ -91,6 +91,29 @@ public sealed class OpenEvidenceInAnalyzeTests : IDisposable
     }
 
     [Fact]
+    public void Raw_cloud_files_are_not_in_the_case_tree_and_never_reach_Spectre()
+    {
+        var table = Path.Combine(_dir, "Prod", "Cloud", "Resources.csv");
+        var raw = Path.Combine(_dir, "Prod", "Cloud", "raw", "report.csv");
+        Directory.CreateDirectory(Path.GetDirectoryName(raw)!);
+        File.WriteAllText(table, "Name\r\nWeb1\r\n");
+        File.WriteAllText(raw, "Name\r\nS3CRET\r\n");
+        Run((ctx, vm, s) =>
+        {
+            var show = vm.ShowCsvAsync(_dir, table);
+            Pump(ctx, () => show.IsCompleted && Shown(vm) == 1 && vm.Tree.Count > 0);
+            var files = vm.Tree.SelectMany(t => t.SelfAndDescendants()).Select(n => n.FullPath).ToList();
+            files.Should().Contain(table).And.NotContain(f => f.Contains("raw"));
+            vm.ReadAssistantContext().SampleRows.Should().ContainSingle();
+
+            var open = vm.OpenCsvAsync(raw);
+            Pump(ctx, () => open.IsCompleted && vm.CurrentFile == raw && Shown(vm) == 1);
+            vm.CurrentFile.Should().Be(raw, "the examiner may look at it");
+            vm.ReadAssistantContext().Should().Match<EzForensics.Core.Assistant.GridContext>(c => c.CsvPath == null && c.SampleRows.Count == 0);
+        });
+    }
+
+    [Fact]
     public void Opening_another_file_clears_the_evidence_filter()
     {
         Run((ctx, vm, s) =>

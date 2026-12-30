@@ -47,7 +47,7 @@ public sealed partial class JobListViewModel
                 ShowJob(S.Queue.Enqueue(job.Spec, job.CaseDir));
                 return Task.FromResult<string?>(null);
             }, AutoAllowed: false);
-        }), input => OnUi(() => JobAt(input) is not { } j ? NoJob() : !j.IsFinished ? $"Job {Number(j)} is still {j.State}; only finished jobs can be retried." : null));
+        }), input => OnUi(() => RetryProblem(input)));
 
         yield return SpectrePageTools.Create(SpectrePageTools.JobsCancelSpec, host, (id, input) => OnUi(() =>
         {
@@ -60,6 +60,9 @@ public sealed partial class JobListViewModel
             }, AutoAllowed: false);
         }), input => OnUi(() => JobAt(input) is not { } j ? NoJob() : j.IsFinished ? $"Job {Number(j)} already finished ({j.State})." : null));
     }
+
+    internal string? RetryProblem(JsonObject input) => JobAt(input) is not { } j ? NoJob() : !j.IsFinished ? $"Job {Number(j)} is still {j.State}; only finished jobs can be retried."
+        : !j.CanRetry ? $"Job {Number(j)} can't be retried: start it again from its own page." : null;
 
     /// <summary>The job with the 1-based number the model gave (as numbered in <see cref="AssistantState"/>).</summary>
     private Job? JobAt(JsonObject input)

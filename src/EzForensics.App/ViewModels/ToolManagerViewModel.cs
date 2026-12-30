@@ -33,7 +33,7 @@ public sealed partial class RemoteItem : ObservableObject
     public static string FormatSize(long size) => size <= 0 ? "" : size >= 1 << 20 ? $"{size / (double)(1 << 20):0.0} MB" : $"{size / 1024.0:0} KB";
 }
 
-public enum ToolRowKind { EzZip, Plaso, Volatility, Zeek, Rita, Spectre, Maps }
+public enum ToolRowKind { EzZip, Plaso, Volatility, Zeek, Rita, Spectre, AwsCli, Prowler, Maps }
 
 /// <summary>One row of the Overview tools table: a catalog tool (and its download), plaso / Volatility / Zeek / RITA, or the maps / batch files sync.</summary>
 public sealed class ToolRow : ObservableObject
@@ -186,7 +186,9 @@ public sealed partial class ToolManagerViewModel : PageViewModel
         Volatility = new VolatilityCardViewModel(ShowError, ShowMessage);
         Spectre = new SpectreToolsViewModel(ShowError, ShowMessage);
         Spectre.Changed += RefreshSpecialRows;
-        foreach (var card in new INotifyPropertyChanged[] { Zeek, Rita, Volatility }) card.PropertyChanged += OnCardChanged;
+        AwsCli = new AwsCliCardViewModel(ShowError, ShowMessage);
+        Prowler = new ProwlerCardViewModel(ShowError, ShowMessage);
+        foreach (var card in new INotifyPropertyChanged[] { Zeek, Rita, Volatility, AwsCli, Prowler }) card.PropertyChanged += OnCardChanged;
         S.ZeekChanged += RefreshSpecialRows;
         S.RitaChanged += RefreshSpecialRows;
         S.VolatilityChanged += RefreshSpecialRows;
@@ -205,6 +207,9 @@ public sealed partial class ToolManagerViewModel : PageViewModel
 
     /// <summary>"Volatility 3 (memory images)" card.</summary>
     public VolatilityCardViewModel Volatility { get; }
+
+    public CloudToolCardViewModel AwsCli { get; }
+    public CloudToolCardViewModel Prowler { get; }
 
     public override string Title => "Tools";
     public ObservableCollection<ToolRow> ToolRows { get; } = new();
@@ -261,6 +266,8 @@ public sealed partial class ToolManagerViewModel : PageViewModel
         Rita.OnNavigatedTo();
         Spectre.EnsureProbed();
         Volatility.OnNavigatedTo();
+        AwsCli.OnNavigatedTo();
+        Prowler.OnNavigatedTo();
     }
 
     private void OnRescanned()
@@ -275,7 +282,7 @@ public sealed partial class ToolManagerViewModel : PageViewModel
         }
     }
 
-    private ToolRow? _plasoRow, _volatilityRow, _zeekRow, _ritaRow, _spectreRow;
+    private ToolRow? _plasoRow, _volatilityRow, _zeekRow, _ritaRow, _spectreRow, _awsCliRow, _prowlerRow;
     /// <summary>"Queued" / "Installing…" per row while the primary action runs; kept across table rebuilds.</summary>
     private readonly Dictionary<(ToolRowKind, string), string> _rowPending = new();
     private const int MaintenanceOrder = 99;
@@ -300,7 +307,9 @@ public sealed partial class ToolManagerViewModel : PageViewModel
         _zeekRow ??= SpecialRow(ToolRowKind.Zeek, ToolGroup.Network, "Zeek");
         _ritaRow ??= SpecialRow(ToolRowKind.Rita, ToolGroup.Network, "RITA");
         _spectreRow ??= SpecialRow(ToolRowKind.Spectre, ToolGroup.Spectre, "Spectre engine");
-        rows.Add(_plasoRow); rows.Add(_volatilityRow); rows.Add(_zeekRow); rows.Add(_ritaRow); rows.Add(_spectreRow);
+        _awsCliRow ??= SpecialRow(ToolRowKind.AwsCli, ToolGroup.Cloud, "AWS CLI");
+        _prowlerRow ??= SpecialRow(ToolRowKind.Prowler, ToolGroup.Cloud, "Prowler");
+        rows.Add(_plasoRow); rows.Add(_volatilityRow); rows.Add(_zeekRow); rows.Add(_ritaRow); rows.Add(_spectreRow); rows.Add(_awsCliRow); rows.Add(_prowlerRow);
         rows.Add(MapsRow(root));
         foreach (var row in rows)
         {
@@ -323,12 +332,14 @@ public sealed partial class ToolManagerViewModel : PageViewModel
     /// <summary>Re-reads status / version / location of the plaso, Volatility, Zeek and RITA rows from their view models (no rebuild).</summary>
     private void RefreshSpecialRows()
     {
-        if (Volatility == null || Spectre == null) return;
+        if (Volatility == null || Spectre == null || Prowler == null) return;
         _plasoRow?.Update(PlasoStatus, Dash(PlasoVersion), Dash(PlasoLocation));
         _volatilityRow?.Update(Volatility.StatusLabel, Dash(Volatility.VersionText), Dash(Volatility.LocationText));
         _zeekRow?.Update(Zeek.StatusLabel, Dash(Zeek.VersionText), Dash(Zeek.LocationText));
         _ritaRow?.Update(Rita.StatusLabel, Dash(Rita.VersionText), Dash(Rita.LocationText));
         _spectreRow?.Update(Spectre.StatusLabel, Dash(Spectre.VersionText), Dash(Spectre.LocationText));
+        _awsCliRow?.Update(AwsCli.StatusLabel, Dash(AwsCli.VersionText), Dash(AwsCli.LocationText));
+        _prowlerRow?.Update(Prowler.StatusLabel, Dash(Prowler.VersionText), Dash(Prowler.LocationText));
         OnPropertyChanged(nameof(CanAct));
     }
 
@@ -337,7 +348,7 @@ public sealed partial class ToolManagerViewModel : PageViewModel
         if (e.PropertyName is "Status" or "StatusLabel" or "VersionText" or "IsBusy") RefreshSpecialRows();
     }
 
-    private bool AnyCardBusy => Zeek.IsBusy || Rita.IsBusy || Volatility.IsBusy || Spectre.IsBusy || IsPlasoInstalling;
+    private bool AnyCardBusy => Zeek.IsBusy || Rita.IsBusy || Volatility.IsBusy || Spectre.IsBusy || AwsCli.IsBusy || Prowler.IsBusy || IsPlasoInstalling;
 
     /// <summary>"Maps and batch files" row: newest write time and count of the Maps / BatchExamples files under the tools root.</summary>
     private ToolRow MapsRow(string root)
@@ -417,6 +428,8 @@ public sealed partial class ToolManagerViewModel : PageViewModel
             (ToolRowKind.Zeek, () => Zeek.Found, Zeek.InstallCommand, Zeek.UpdateCommand),
             (ToolRowKind.Rita, () => Rita.Installed, Rita.InstallCommand, Rita.InstallCommand),
             (ToolRowKind.Spectre, () => Spectre.Found, Spectre.InstallCommand, Spectre.InstallCommand),
+            (ToolRowKind.AwsCli, () => AwsCli.Found, AwsCli.InstallCommand, AwsCli.InstallCommand),
+            (ToolRowKind.Prowler, () => Prowler.Found, Prowler.InstallCommand, Prowler.InstallCommand),
         };
         // every ticked row stays ticked until the whole run is over; then only the rows that installed are unticked
         var ticked = ToolRows.Where(r => r.IsSelected).Select(r => (r.Kind, r.Name)).ToList();

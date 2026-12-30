@@ -3,6 +3,17 @@ using System.Text;
 
 Console.OutputEncoding = new UTF8Encoding(false);
 
+if (FakePythonTool.Handles(args))
+    return FakePythonTool.Run(args);
+
+// Fake Prowler, ahead of the AWS CLI: both run from one folder.
+if (FakeProwlerTool.Handles(args))
+    return FakeProwlerTool.Run(args);
+
+// Fake AWS CLI. First: with an "answers" folder next to it, this program is nothing else.
+if (FakeAwsTool.Handles(args))
+    return FakeAwsTool.Run(args);
+
 // Fake plaso: "--fake-plaso log2timeline|psort <plaso args>" (used as the prefix args of a PlasoCommand in tests).
 if (args.Length >= 2 && args[0] == "--fake-plaso")
     return FakePlasoTool.Run(args[1], args.Skip(2).ToArray());
@@ -31,6 +42,7 @@ int lines = 0, delay = 0, exit = 0;
 bool stderr = false, hang = false, spawnChild = false, unicode = false;
 string? csvDir = null, csvf = null;
 var emit = new List<string>();
+var env = new List<string>();
 
 for (int i = 0; i < args.Length; i++)
 {
@@ -45,6 +57,7 @@ for (int i = 0; i < args.Length; i++)
         case "--unicode": unicode = true; break;
         case "--csv": csvDir = args[++i]; break;
         case "--csvf": csvf = args[++i]; break;
+        case "--env": env.Add(args[++i]); break; // prints NAME=value, or "NAME missing"
         case "--emit": emit.Add(args[++i]); break; // EZ-style output name relative to --csv; {ts} = yyyyMMddHHmmss run time
     }
 }
@@ -68,6 +81,9 @@ if (spawnChild)
 
 if (unicode)
     Console.WriteLine("ünïcødé ✓");
+
+foreach (var name in env)
+    Console.WriteLine(Environment.GetEnvironmentVariable(name) is { } value ? $"{name}={value}" : $"{name} missing");
 
 for (int n = 1; n <= lines; n++)
 {

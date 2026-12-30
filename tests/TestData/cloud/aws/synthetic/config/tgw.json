@@ -1,0 +1,11 @@
+{
+ "TransitGateways": [
+  {
+   "TransitGatewayId": "tgw-00000001",
+   "TransitGatewayArn": "arn:aws:ec2:us-east-1:123456789012:transit-gateway/tgw-00000001",
+   "State": "available",
+   "OwnerId": "123456789012",
+   "CreationTime": "2020-01-01T00:00:00+00:00"
+  }
+ ]
+}

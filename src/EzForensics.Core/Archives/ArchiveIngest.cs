@@ -46,7 +46,10 @@ public static class ArchiveIngest
         var fmt = ArchiveFormatDetector.Detect(archivePath);
         if (fmt is ArchiveFormat.Vhd or ArchiveFormat.Vhdx)
         {
-            var msg = $"'{fi.Name}' is a virtual disk ({fmt}). Mount it in Windows (needs administrator rights), then pick the mounted drive as the source.";
+            var msg = $"'{fi.Name}' is a virtual disk ({fmt}), which is not read directly. Work on a copy. " +
+                "Windows (NTFS) disk: mount it in Windows as administrator, then pick the mounted drive. " +
+                "Linux (ext4) disk, such as WSL's ext4.vhdx: Windows cannot read it. In an administrator PowerShell run " +
+                $"wsl --mount --vhd \"{archivePath}\" and pick its folder under \\\\wsl.localhost\\<distro>\\mnt\\wsl. Linux logs are not parsed.";
             var vrec = new ExtractionRecord
             {
                 ArchivePath = archivePath, Format = fmt, Engine = engine.Name, EngineVersion = engine.Version, ExtractedUtc = DateTime.UtcNow,

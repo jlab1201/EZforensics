@@ -66,8 +66,18 @@ public static class PlasoSetup
                && Memory.VolatilityLocator.ManagedVenvExists();
     }
 
+    /// <summary>True when Prowler's venv, which also runs on the private Python, exists: next to the plaso folder, or in the managed Prowler root.</summary>
+    private static bool ProwlerVenvExists(PlasoLocator loc)
+    {
+        var plasoRoot = Path.GetDirectoryName(Path.GetFullPath(loc.ManagedVenv));
+        var sibling = plasoRoot == null ? null : Path.Combine(Path.GetDirectoryName(plasoRoot) ?? plasoRoot, "prowler");
+        if (sibling != null && Directory.Exists(Path.Combine(sibling, "venv"))) return true;
+        return string.Equals(Path.GetFullPath(loc.ManagedVenv), Path.GetFullPath(PlasoLocator.DefaultManagedVenv), StringComparison.OrdinalIgnoreCase)
+               && Directory.Exists(Path.Combine(Cloud.Aws.Prowler.ManagedRoot, "venv"));
+    }
+
     /// <summary>
-    /// Removes the managed venv and the private Python (only those two folders; the Python stays while a Volatility venv exists). Returns the folders removed.
+    /// Removes the managed venv and the private Python (only those two folders; the Python stays while a Volatility or Prowler venv exists). Returns the folders removed.
     /// Throws <see cref="IOException"/> when a folder is in use (e.g. a plaso job is running).
     /// </summary>
     public static IReadOnlyList<string> Uninstall(PlasoLocator loc)
@@ -79,8 +89,8 @@ public static class PlasoSetup
             var name = Path.GetFileName(full.TrimEnd('\\', '/'));
             if (!name.Equals("venv", StringComparison.OrdinalIgnoreCase) && !name.Equals("python", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException($"Refusing to delete an unexpected folder: {full}");
-            // The Volatility venv is based on this private Python: keep it while that venv exists.
-            if (name.Equals("python", StringComparison.OrdinalIgnoreCase) && VolatilityVenvExists(loc)) continue;
+            // The Volatility and Prowler venvs are based on this private Python: keep it while either exists.
+            if (name.Equals("python", StringComparison.OrdinalIgnoreCase) && (VolatilityVenvExists(loc) || ProwlerVenvExists(loc))) continue;
             foreach (var extra in new[] { full + ".tmp", full + ".download" }) PrivatePython.TryDelete(extra);
             if (!Directory.Exists(full)) continue;
             try { Directory.Delete(full, recursive: true); }

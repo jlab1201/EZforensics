@@ -153,7 +153,7 @@ public sealed partial class TriageViewModel
     [RelayCommand]
     private void RetryRowJob(IJobListRow? row)
     {
-        if (row?.LatestJob is not { IsFinished: true } old) return;
+        if (row?.LatestJob is not { CanRetry: true } old) return;
         SelectRowForMenu(row);
         Jobs.RetryCommand.Execute(null);
         // a planned row shows the new job; it belongs to Ingest, so it is not listed again as another job

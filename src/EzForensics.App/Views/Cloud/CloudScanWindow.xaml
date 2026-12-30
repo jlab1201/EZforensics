@@ -1,0 +1,170 @@
+<Window x:Class="EzForensics.App.Views.Cloud.CloudScanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:EzForensics.App.Views.Cloud"
+        Title="Run a scan" Width="820" Height="620" MinWidth="640" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource FontSize.Body}" TextOptions.TextFormattingMode="{DynamicResource Ui.TextFormatting}"
+        AutomationProperties.AutomationId="CloudScan.Window">
+    <DockPanel Margin="18" LayoutTransform="{DynamicResource Ui.Scale}">
+        <DockPanel.Resources>
+            <!-- the look of a TextBox; the theme has no password box of its own -->
+            <Style TargetType="PasswordBox">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                <Setter Property="CaretBrush" Value="{DynamicResource Brush.Text}"/>
+                <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}"/>
+                <Setter Property="Padding" Value="6,4"/>
+                <Setter Property="MinHeight" Value="30"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="PasswordBox">
+                            <Border x:Name="b" Background="{DynamicResource Brush.Input}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False" VerticalAlignment="Center"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextDisabled}"/>
+                <Setter Property="Margin" Value="9,0"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+            </Style>
+            <Style x:Key="Tab" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Margin" Value="0,0,4,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="b" Padding="14,6" CornerRadius="4" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.SurfaceAlt}"/></Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.Accent}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Problem" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Error}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,6,0,0"/>
+            </Style>
+        </DockPanel.Resources>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Style="{DynamicResource Caption}" Margin="0,0,0,12" AutomationProperties.AutomationId="CloudScan.Step"/>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="Cancel" MinWidth="90" Click="Cancel_Click" AutomationProperties.AutomationId="CloudScan.Cancel"/>
+            <Button DockPanel.Dock="Right" Content="Next" Style="{DynamicResource AccentButton}" MinWidth="90" IsDefault="{Binding CanGoOn, Mode=OneWay}"
+                    Command="{Binding NextCommand}" Visibility="{Binding CanGoOn, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.Next"/>
+            <Button DockPanel.Dock="Right" Content="Run scan" Style="{DynamicResource AccentButton}" MinWidth="90" IsDefault="{Binding IsThirdStep, Mode=OneWay}"
+                    Command="{Binding RunScanCommand}" Visibility="{Binding IsThirdStep, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.Run"/>
+            <Button DockPanel.Dock="Right" Content="Back" MinWidth="90" Margin="0,0,8,0" Command="{Binding BackCommand}"
+                    Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.Back"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Error}" Style="{StaticResource Problem}" MaxHeight="80"
+                   Visibility="{Binding Error, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.Error"/>
+
+        <Grid>
+            <!-- step 1 -->
+            <StackPanel VerticalAlignment="Top" Visibility="{Binding IsFirstStep, Converter={StaticResource BoolToVis}}">
+                <v:CloudProfileFields x:Name="Fields"/>
+                <StackPanel Margin="0,14,0,0" Visibility="{Binding CliMissing, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Install" Margin="12,0,0,0" VerticalAlignment="Top" Command="{Binding AwsCli.InstallCommand}"
+                                AutomationProperties.AutomationId="CloudScan.InstallCli" AutomationProperties.Name="Install the AWS CLI"/>
+                        <TextBlock Text="{Binding CliLine}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="CloudScan.CliLine"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding AwsCli.Problem}" Style="{StaticResource Problem}" Visibility="{Binding AwsCli.Problem, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+                <StackPanel Margin="0,14,0,0" Visibility="{Binding ProwlerMissing, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Install" Margin="12,0,0,0" VerticalAlignment="Top" Command="{Binding Prowler.InstallCommand}"
+                                AutomationProperties.AutomationId="CloudScan.InstallProwler" AutomationProperties.Name="Install Prowler"/>
+                        <TextBlock Text="{Binding ProwlerLine}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="CloudScan.ProwlerLine"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Prowler.Problem}" Style="{StaticResource Problem}" Visibility="{Binding Prowler.Problem, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- step 2 -->
+            <DockPanel Visibility="{Binding IsSecondStep, Converter={StaticResource BoolToVis}}">
+                <TextBlock DockPanel.Dock="Top" Text="What to scan" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <WrapPanel DockPanel.Dock="Top">
+                    <CheckBox Content="Resources and graph" IsChecked="True" IsEnabled="False" Margin="0,0,26,4" AutomationProperties.AutomationId="CloudScan.Resources"/>
+                    <CheckBox Content="Activity logs, last 90 days" IsChecked="{Binding IncludeActivity}" Margin="0,0,26,4" AutomationProperties.AutomationId="CloudScan.Activity"/>
+                    <CheckBox Content="Security checks (Prowler)" IsChecked="{Binding RunChecks}" IsEnabled="{Binding CanRunChecks, Mode=OneWay}" Margin="0,0,0,4"
+                              AutomationProperties.AutomationId="CloudScan.Checks"/>
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Give read-only access" FontWeight="SemiBold" Margin="0,12,0,8"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding AccessHint}" Style="{DynamicResource Caption}" AutomationProperties.AutomationId="CloudScan.AccessHint"/>
+                <DockPanel DockPanel.Dock="Top" Margin="0,8" LastChildFill="False">
+                    <RadioButton Style="{StaticResource Tab}" Content="Policy" IsChecked="{Binding ShowPolicy}" AutomationProperties.AutomationId="CloudScan.Policy"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="CloudShell script" IsChecked="{Binding ShowScript}"
+                                 AutomationProperties.AutomationId="CloudScan.Script"/>
+                    <Button DockPanel.Dock="Right" Content="{Binding CopyText}" MinWidth="80" Command="{Binding CopyCommand}" AutomationProperties.AutomationId="CloudScan.Copy"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CopyProblem}" Style="{StaticResource Problem}" Margin="0,0,0,6"
+                           Visibility="{Binding CopyProblem, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.CopyProblem"/>
+                <Expander x:Name="Remove" DockPanel.Dock="Bottom" Header="Remove the access later" Margin="0,8,0,0" AutomationProperties.AutomationId="CloudScan.Remove">
+                    <TextBox Style="{DynamicResource LogBox}" Text="{Binding RemoveText, Mode=OneWay}" Height="110" Margin="0,6,0,0"
+                             AutomationProperties.AutomationId="CloudScan.RemoveText" AutomationProperties.Name="Commands that remove the access"/>
+                </Expander>
+                <TextBox Style="{DynamicResource LogBox}" Text="{Binding AccessText, Mode=OneWay}" AutomationProperties.AutomationId="CloudScan.AccessText"
+                         AutomationProperties.Name="Read-only access"/>
+            </DockPanel>
+
+            <!-- step 3 -->
+            <StackPanel VerticalAlignment="Top" Visibility="{Binding IsThirdStep, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Enter access" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <RadioButton Content="Use an AWS sign-in already on this computer" IsChecked="{Binding UseProfile}" Margin="0,3"
+                             AutomationProperties.AutomationId="CloudScan.UseProfile"/>
+                <RadioButton Content="Enter access keys" IsChecked="{Binding UseKeys}" Margin="0,3" AutomationProperties.AutomationId="CloudScan.UseKeys"/>
+                <Grid Margin="0,10,0,0" Visibility="{Binding UseProfile, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="AWS profile" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                              AutomationProperties.AutomationId="CloudScan.Profile" AutomationProperties.Name="AWS profile"/>
+                </Grid>
+                <StackPanel Visibility="{Binding UseProfile, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ProfilesText}" Style="{StaticResource Problem}" Margin="130,6,0,0"
+                               Visibility="{Binding ProfilesText, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.ProfilesText"/>
+                </StackPanel>
+                <Grid Margin="0,6,0,0" Visibility="{Binding UseKeys, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Text="Access key ID" VerticalAlignment="Center"/>
+                    <TextBox x:Name="KeyIdBox" Grid.Column="1" Margin="0,4" Text="{Binding KeyId, UpdateSourceTrigger=PropertyChanged}" Tag="AKIA…" IsUndoEnabled="False"
+                             AutomationProperties.AutomationId="CloudScan.KeyId" AutomationProperties.Name="Access key ID"/>
+                    <TextBlock Grid.Row="1" Text="Secret access key" VerticalAlignment="Center"/>
+                    <PasswordBox x:Name="SecretBox" Grid.Row="1" Grid.Column="1" Margin="0,4" AutomationProperties.AutomationId="CloudScan.Secret"
+                                 AutomationProperties.Name="Secret access key"/>
+                    <TextBlock x:Name="SecretHint" Grid.Row="1" Grid.Column="1" Style="{StaticResource Hint}" IsHitTestVisible="False" Text="••••••••"/>
+                    <TextBlock Grid.Row="2" Text="Session token" VerticalAlignment="Center"/>
+                    <PasswordBox x:Name="TokenBox" Grid.Row="2" Grid.Column="1" Margin="0,4" AutomationProperties.AutomationId="CloudScan.Token"
+                                 AutomationProperties.Name="Session token"/>
+                    <TextBlock x:Name="TokenHint" Grid.Row="2" Grid.Column="1" Style="{StaticResource Hint}" IsHitTestVisible="False" Text="Only for temporary keys"/>
+                </Grid>
+                <TextBlock Text="{Binding KeyProblem}" Style="{StaticResource Problem}" Margin="130,6,0,0"
+                           Visibility="{Binding KeyProblem, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudScan.KeyProblem"/>
+                <TextBlock Text="{Binding AccessNote}" Style="{DynamicResource Caption}" Margin="0,12,0,0" AutomationProperties.AutomationId="CloudScan.AccessNote"/>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

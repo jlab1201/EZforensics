@@ -47,9 +47,13 @@ public static class ToolDebugLog
         yield return Prefix + "elevated (Administrator): " + (elevated ? "yes" : "no");
         yield return Prefix + "tool: " + FormatTool(tool);
         if (environment is { Count: > 0 })
-            yield return Prefix + "environment: " + string.Join(", ", environment.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).Select(k => k + "=" + environment[k]));
+            yield return Prefix + "environment: " + string.Join(", ", environment.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).Select(k => k + "=" + (IsSecret(k) ? "[hidden]" : environment[k])));
         if (stdoutPath != null) yield return Prefix + "stdout is written to " + stdoutPath;
     }
+
+    private static readonly string[] SecretNames = { "KEY", "SECRET", "TOKEN", "PASSWORD", "CREDENTIAL" };
+
+    private static bool IsSecret(string name) => SecretNames.Any(s => name.Contains(s, StringComparison.OrdinalIgnoreCase));
 
     public static string FormatTool(ToolFileFacts t)
     {

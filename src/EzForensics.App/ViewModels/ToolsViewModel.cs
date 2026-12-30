@@ -47,6 +47,8 @@ public sealed partial class ToolListItem : ObservableObject
             ToolsSection.Plaso => EzForensics.Core.Tools.ToolDisplay.PlasoUsage,
             ToolsSection.Zeek => EzForensics.Core.Tools.ToolDisplay.ZeekUsage,
             ToolsSection.Rita => EzForensics.Core.Tools.ToolDisplay.RitaUsage,
+            ToolsSection.AwsCli => EzForensics.Core.Tools.ToolDisplay.AwsCliUsage,
+            ToolsSection.Prowler => EzForensics.Core.Tools.ToolDisplay.ProwlerUsage,
             ToolsSection.Explore => "Used by the Explore page. Files are only read, never run.",
             ToolsSection.Documents => "Local AI (Ollama) runs the assistant on this PC. The documents it searches are managed on the AI page.",
             ToolsSection.Spectre => "Run by the Spectre engine inside the EZ Forensics Linux environment (WSL). Nothing is installed until you click.",
@@ -58,7 +60,7 @@ public sealed partial class ToolListItem : ObservableObject
     /// <summary>List header and its sort key: Analyze shows Disk, Timeline, Memory, Network; AI shows its two items; the others keep the catalog category.</summary>
     private (string, string) HeaderOf() => ToolGroups.PageOf(Group) switch
     {
-        ToolPage.Analyze => (ToolGroups.Info(Group).Title, Group switch { ToolGroup.Disk => "0", ToolGroup.Timeline => "1", ToolGroup.Memory => "2", _ => "3" }),
+        ToolPage.Analyze => (ToolGroups.Info(Group).Title, Group switch { ToolGroup.Disk => "0", ToolGroup.Timeline => "1", ToolGroup.Memory => "2", ToolGroup.Network => "3", _ => "4" }),
         ToolPage.Ai => Group == ToolGroup.Spectre ? ("Spectre engine tools", "1") : ("Local AI & documents", "0"),
         _ => (ToolCategoryBadge.Label(Category), Category),
     };
@@ -129,7 +131,7 @@ public sealed class ToolPageCard : ToolCountsBase
     {
         Info = info;
         if (info.Page == ToolPage.Analyze)
-            Chips = new[] { new ToolGroupChip(ToolGroup.Disk, ToolGroup.Timeline), new ToolGroupChip(ToolGroup.Memory), new ToolGroupChip(ToolGroup.Network) };
+            Chips = new[] { new ToolGroupChip(ToolGroup.Disk, ToolGroup.Timeline), new ToolGroupChip(ToolGroup.Memory), new ToolGroupChip(ToolGroup.Network), new ToolGroupChip(ToolGroup.Cloud) };
     }
 
     public ToolPageInfo Info { get; }
@@ -166,6 +168,8 @@ public sealed partial class ToolsViewModel : PageViewModel
         Tools.Add(new ToolListItem(ToolsSection.Zeek, ToolGroup.Network, "Zeek", "Packet captures to Zeek logs and CSV."));
         Tools.Add(new ToolListItem(ToolsSection.Rita, ToolGroup.Network, "RITA", "Beacons, long connections, DNS tunneling over Zeek logs."));
         Tools.Add(new ToolListItem(ToolsSection.Volatility, ToolGroup.Memory, "Volatility 3", "Memory image analysis."));
+        Tools.Add(new ToolListItem(ToolsSection.AwsCli, ToolGroup.Cloud, "AWS CLI", "Reads an AWS account for Run a scan."));
+        Tools.Add(new ToolListItem(ToolsSection.Prowler, ToolGroup.Cloud, "Prowler", "Security checks of an AWS account."));
         Tools.Add(new ToolListItem(ToolsSection.Explore, ToolGroup.Explore, "Explore tools", "DIE, ExifTool and CyberChef for the Explore page."));
         Tools.Add(new ToolListItem(ToolsSection.Spectre, ToolGroup.Spectre, "Spectre engine tools", "Status, version and Install / Update for every tool Spectre needs."));
         Tools.Add(new ToolListItem(ToolsSection.Documents, ToolGroup.Ai, "AI", "Use local AI (Ollama). Documents for the assistant are managed on the AI page."));
@@ -194,6 +198,8 @@ public sealed partial class ToolsViewModel : PageViewModel
         S.RitaChanged += RefreshInstalled;
         S.VolatilityChanged += RefreshInstalled;
         Manager.Spectre.Changed += RefreshInstalled;
+        Manager.AwsCli.PropertyChanged += OnCloudToolChanged;
+        Manager.Prowler.PropertyChanged += OnCloudToolChanged;
         S.ToolsSectionRequested += OpenSection;
         InitZeek();
         RefreshInstalled();
@@ -309,6 +315,11 @@ public sealed partial class ToolsViewModel : PageViewModel
 
     private void OnRescanned() => RefreshInstalled();
 
+    private void OnCloudToolChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(CloudToolCardViewModel.Status)) RefreshInstalled();
+    }
+
     private bool IsInstalled(ToolListItem t) => t.Kind switch
     {
         ToolEntryKind.Special => t.Section switch
@@ -318,6 +329,8 @@ public sealed partial class ToolsViewModel : PageViewModel
             ToolsSection.Rita => S.Rita?.Installed == true,
             ToolsSection.Explore => new EzForensics.Core.Explore.ExploreToolLocator().All().All(x => x.IsInstalled),
             ToolsSection.Spectre => Manager.Spectre.Found,
+            ToolsSection.AwsCli => Manager.AwsCli.Found,
+            ToolsSection.Prowler => Manager.Prowler.Found,
             ToolsSection.Documents => AiDocuments?.LocalAiInstalled == true,
             _ => S.Volatility != null,
         },

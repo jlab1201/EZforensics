@@ -40,7 +40,7 @@ public sealed class OtherJobItem : ObservableObject, IJobListRow
     public string OutputDir => _job.Spec.OutputDir ?? "";
     public Job? LatestJob => _job;
     public bool CanCancelJob => !_job.IsFinished;
-    public bool CanRetryJob => _job.IsFinished;
+    public bool CanRetryJob => _job.CanRetry;
     public bool HasJob => true;
     public bool ShowStatusBadge => false;
     public double RowOpacity => 1.0;

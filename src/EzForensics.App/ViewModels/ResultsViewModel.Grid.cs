@@ -247,6 +247,18 @@ public sealed partial class ResultsViewModel
     /// <summary>Flag sidecar path in use (for the tooltip).</summary>
     public string? FlagsPath => _flags?.SidecarPath;
 
+    public bool HasOpen(string csvPath) => _flags != null && string.Equals(CurrentFile, csvPath, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Flags a row for another page. False when the file is not the open one.</summary>
+    public bool TrySetFlag(string csvPath, long row, string? flagId)
+    {
+        if (!HasOpen(csvPath)) return false;
+        if (flagId == null && !ConfirmUnflag(new[] { row })) return true;
+        _flags!.SetFlag(new[] { row }, flagId);
+        AfterFlagEdit(new[] { row });
+        return true;
+    }
+
     public bool IsFlagged(long sourceRow) => _flags?.IsFlagged(sourceRow) == true;
 
     public string? FlagIdOf(long sourceRow) => _flags?.GetFlagId(sourceRow);

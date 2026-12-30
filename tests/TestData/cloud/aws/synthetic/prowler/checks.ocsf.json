@@ -1,0 +1,166 @@
+[
+ {
+  "message": "S3 bucket can be read by anyone",
+  "metadata": {
+   "event_code": "s3_bucket_public_access",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler"
+   },
+   "version": "1.4.0"
+  },
+  "severity": "Critical",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "S3 bucket can be read by anyone",
+  "finding_info": {
+   "title": "S3 bucket can be read by anyone",
+   "desc": "Checks s3_bucket_public_access",
+   "uid": "s3_bucket_public_access"
+  },
+  "resources": [
+   {
+    "uid": "arn:aws:s3:::cloudmapper_demo",
+    "name": "cloudmapper_demo",
+    "type": "AwsS3Bucket",
+    "region": "us-east-1"
+   }
+  ],
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "123456789012"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Fix s3_bucket_public_access",
+   "references": []
+  },
+  "risk_details": "Risk of s3_bucket_public_access"
+ },
+ {
+  "message": "Security group open to the internet",
+  "metadata": {
+   "event_code": "ec2_securitygroup_open",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler"
+   },
+   "version": "1.4.0"
+  },
+  "severity": "High",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "Security group open to the internet",
+  "finding_info": {
+   "title": "Security group open to the internet",
+   "desc": "Checks ec2_securitygroup_open",
+   "uid": "ec2_securitygroup_open"
+  },
+  "resources": [
+   {
+    "uid": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-00000002",
+    "name": "sg-00000002",
+    "type": "AwsEc2SecurityGroup",
+    "region": "us-east-1"
+   }
+  ],
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "123456789012"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Fix ec2_securitygroup_open",
+   "references": []
+  },
+  "risk_details": "Risk of ec2_securitygroup_open"
+ },
+ {
+  "message": "Root account has access keys",
+  "metadata": {
+   "event_code": "iam_root_keys",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler"
+   },
+   "version": "1.4.0"
+  },
+  "severity": "Critical",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "Root account has access keys",
+  "finding_info": {
+   "title": "Root account has access keys",
+   "desc": "Checks iam_root_keys",
+   "uid": "iam_root_keys"
+  },
+  "resources": [
+   {
+    "uid": "arn:aws:iam::123456789012:root",
+    "name": "<root_account>",
+    "type": "AwsIamUser",
+    "region": "us-east-1"
+   }
+  ],
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "123456789012"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Fix iam_root_keys",
+   "references": []
+  },
+  "risk_details": "Risk of iam_root_keys"
+ },
+ {
+  "message": "Versioning is on",
+  "metadata": {
+   "event_code": "s3_versioning",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler"
+   },
+   "version": "1.4.0"
+  },
+  "severity": "Low",
+  "status": "New",
+  "status_code": "PASS",
+  "status_detail": "Versioning is on",
+  "finding_info": {
+   "title": "Versioning is on",
+   "desc": "Checks s3_versioning",
+   "uid": "s3_versioning"
+  },
+  "resources": [
+   {
+    "uid": "arn:aws:s3:::cloudmapper_demo",
+    "name": "cloudmapper_demo",
+    "type": "AwsS3Bucket",
+    "region": "us-east-1"
+   }
+  ],
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "123456789012"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Fix s3_versioning",
+   "references": []
+  },
+  "risk_details": "Risk of s3_versioning"
+ }
+]

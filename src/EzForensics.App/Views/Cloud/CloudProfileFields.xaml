@@ -1,0 +1,24 @@
+<UserControl x:Class="EzForensics.App.Views.Cloud.CloudProfileFields"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <!-- step 1 of Import files and Run a scan; bound to a CloudCaseViewModel -->
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="Profile name" Margin="0,4" VerticalAlignment="Center"/>
+        <TextBox x:Name="NameBox" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="For example, Prod AWS"
+                 AutomationProperties.AutomationId="CloudProfile.Name" AutomationProperties.Name="Profile name"/>
+        <TextBlock Grid.Row="1" Text="Provider" Margin="0,4" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4" ItemsSource="{Binding Providers}" SelectedIndex="0"
+                  AutomationProperties.AutomationId="CloudProfile.Provider" AutomationProperties.Name="Provider"/>
+        <TextBlock Grid.Row="2" Text="Case name" Margin="0,4" VerticalAlignment="Center" Visibility="{Binding NeedsCase, Converter={StaticResource BoolToVis}}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4" Text="{Binding CaseName, UpdateSourceTrigger=PropertyChanged}"
+                 Visibility="{Binding NeedsCase, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudProfile.CaseName" AutomationProperties.Name="Case name"/>
+        <TextBlock Grid.Row="3" Text="Case folder" Margin="0,4" VerticalAlignment="Center" Visibility="{Binding NeedsCase, Converter={StaticResource BoolToVis}}"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Margin="0,4" Text="{Binding CaseFolder, UpdateSourceTrigger=PropertyChanged}"
+                 Visibility="{Binding NeedsCase, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudProfile.CaseFolder" AutomationProperties.Name="Case folder"/>
+        <Button Grid.Row="3" Grid.Column="2" Content="Browse…" Margin="8,4,0,4" Command="{Binding BrowseCaseFolderCommand}"
+                Visibility="{Binding NeedsCase, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="CloudProfile.CaseBrowse"/>
+    </Grid>
+</UserControl>

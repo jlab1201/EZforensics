@@ -8,8 +8,9 @@ namespace EzForensics.Core.Spectre;
 /// </summary>
 public sealed class CaseHostInfo
 {
-    public CaseHostInfo(Func<string, string?> hostForCasePath, string? singleSystem)
+    public CaseHostInfo(Func<string, string?> hostForCasePath, string? singleSystem, Func<string, string?>? cloudProfileForCasePath = null)
     {
+        CloudProfileForCasePath = cloudProfileForCasePath ?? (_ => null);
         HostForCasePath = hostForCasePath;
         SingleSystem = string.IsNullOrWhiteSpace(singleSystem) ? null : singleSystem.Trim();
     }
@@ -17,6 +18,11 @@ public sealed class CaseHostInfo
     public Func<string, string?> HostForCasePath { get; }
     /// <summary>The only evidence system of the case (from its manifests and host folders); null when there are none or several.</summary>
     public string? SingleSystem { get; }
+    /// <summary>The cloud profile a file belongs to; null for the files of computers. A profile is never a computer.</summary>
+    public Func<string, string?> CloudProfileForCasePath { get; }
+
+    /// <summary>Where a file comes from, for showing: its computer, its cloud profile, else the case's only computer.</summary>
+    public string? SourceOf(string casePath) => HostForCasePath(casePath) ?? CloudProfileForCasePath(casePath) ?? SingleSystem;
 
     /// <summary>Reads the case index (disk work: call off the UI thread). Null when the folder does not exist.</summary>
     public static CaseHostInfo? Load(string? caseDir)
@@ -24,17 +30,14 @@ public sealed class CaseHostInfo
         if (string.IsNullOrWhiteSpace(caseDir) || !Directory.Exists(caseDir)) return null;
         var index = CaseIndex.Load(caseDir);
         var root = index.CaseDir;
-        string? HostFor(string casePath)
+        CsvProvenance? Describe(string casePath)
         {
             if (string.IsNullOrWhiteSpace(casePath)) return null;
-            try
-            {
-                var p = index.Describe(Path.IsPathRooted(casePath) ? casePath : Path.Combine(root, casePath.Replace('/', '\\')));
-                return p.IsCaseWide || string.IsNullOrWhiteSpace(p.Host) ? null : p.Host;
-            }
+            try { return index.Describe(Path.IsPathRooted(casePath) ? casePath : Path.Combine(root, casePath.Replace('/', '\\'))); }
             catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return null; }
         }
-        return new CaseHostInfo(HostFor, index.Hosts.Count == 1 ? index.Hosts[0] : null);
+        return new CaseHostInfo(p => Describe(p) is { IsCaseWide: false, Host: { } h } && !string.IsNullOrWhiteSpace(h) ? h : null, index.Hosts.Count == 1 ? index.Hosts[0] : null,
+            p => Describe(p) is { RelativePath: { } rel } && rel.Split('/', '\\') is { Length: > 2 } parts && parts[1].Equals(Cloud.CloudPaths.Category, StringComparison.OrdinalIgnoreCase) ? parts[0] : null);
     }
 }
 
@@ -48,6 +51,8 @@ public sealed class StoryHosts
 {
     private readonly Dictionary<SpectreTimelineFinding, string> _computer = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, List<string>> _aliases = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Findings whose evidence is in a cloud profile: they show its name and are on no computer.</summary>
+    private readonly HashSet<SpectreTimelineFinding> _cloud = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>No case information: every finding keeps its record host.</summary>
     public static StoryHosts None { get; } = new();
@@ -55,9 +60,10 @@ public sealed class StoryHosts
     public bool UsesCase { get; private init; }
 
     public static StoryHosts Resolve(IEnumerable<SpectreTimelineFinding> findings, CaseHostInfo? info) =>
-        Resolve(findings, info?.HostForCasePath, info?.SingleSystem);
+        Resolve(findings, info?.HostForCasePath, info?.SingleSystem, info?.CloudProfileForCasePath);
 
-    public static StoryHosts Resolve(IEnumerable<SpectreTimelineFinding> findings, Func<string, string?>? hostForCasePath, string? singleSystem = null)
+    public static StoryHosts Resolve(IEnumerable<SpectreTimelineFinding> findings, Func<string, string?>? hostForCasePath, string? singleSystem = null,
+        Func<string, string?>? cloudProfileForCasePath = null)
     {
         var r = new StoryHosts { UsesCase = hostForCasePath != null || !string.IsNullOrWhiteSpace(singleSystem) };
         var single = string.IsNullOrWhiteSpace(singleSystem) ? null : singleSystem.Trim();
@@ -67,6 +73,12 @@ public sealed class StoryHosts
             if (hostForCasePath != null)
                 foreach (var p in CasePaths(f))
                     if (hostForCasePath(p) is { Length: > 0 } h && !string.IsNullOrWhiteSpace(h)) { computer = h.Trim(); break; }
+            if (computer == null && cloudProfileForCasePath != null && CasePaths(f).Select(cloudProfileForCasePath).FirstOrDefault(p => p != null) is { } profile)
+            {
+                r._computer[f] = profile;
+                r._cloud.Add(f);
+                continue;
+            }
             computer ??= single;
             var record = string.IsNullOrWhiteSpace(f.Host) ? null : f.Host.Trim();
             computer ??= record;
@@ -93,6 +105,15 @@ public sealed class StoryHosts
     public string ComputerOf(SpectreTimelineFinding f) =>
         _computer.TryGetValue(f, out var c) ? c : StoryGraphics.HostName(f.Host);
 
+    public bool IsCloud(SpectreTimelineFinding f) => _cloud.Contains(f);
+
+    /// <summary>True when the moment has findings and all of them are in cloud profiles.</summary>
+    public bool IsCloud(SpectreMoment m, IReadOnlyDictionary<string, SpectreTimelineFinding> byId)
+    {
+        var known = m.FindingIds.Append(m.PrimaryFindingId ?? "").Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+        return known.Count > 0 && known.All(_cloud.Contains);
+    }
+
     /// <summary>The computer of a moment: its primary finding's, else the first listed finding with one known.</summary>
     public string ComputerOf(SpectreMoment m, IReadOnlyDictionary<string, SpectreTimelineFinding> byId)
     {
@@ -116,5 +137,5 @@ public sealed class StoryHosts
     public string AliasLine(string computer) => AliasesOf(computer) is { Count: > 0 } a ? "Names seen in the records: " + string.Join(", ", a) : "";
 
     /// <summary>Number of distinct computers that are not "Unknown computer".</summary>
-    public int NamedComputerCount => _computer.Values.Where(c => c != StoryGraphics.NoHost).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+    public int NamedComputerCount => _computer.Where(c => !_cloud.Contains(c.Key)).Select(c => c.Value).Where(c => c != StoryGraphics.NoHost).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 }

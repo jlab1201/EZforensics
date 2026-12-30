@@ -39,6 +39,8 @@ public sealed class SetupRevertPaths
     public required string PythonDir { get; init; }
     public required string PlasoVenv { get; init; }
     public required string VolatilityRoot { get; init; }
+    /// <summary>Prowler's environment, installed from the Tools page: it runs on the private Python.</summary>
+    public required string ProwlerVenv { get; init; }
     /// <summary>legacy: a managed Sysinternals Autoruns install from before Autoruns was removed (&lt;ToolsRoot&gt;\Sysinternals\Autoruns).</summary>
     public string AutorunsRoot => System.IO.Path.Combine(ToolsRoot, "Sysinternals", "Autoruns");
     public required string WslRoot { get; init; }
@@ -64,6 +66,7 @@ public sealed class SetupRevertPaths
             PythonDir = plaso.PrivatePythonDir,
             PlasoVenv = plaso.ManagedVenv,
             VolatilityRoot = VolatilityLocator.ManagedRoot,
+            ProwlerVenv = System.IO.Path.Combine(Cloud.Aws.Prowler.ManagedRoot, "venv"),
             WslRoot = EzDistro.WslRoot,
             DistroInstallDir = EzDistro.InstallDir,
         };
@@ -183,7 +186,7 @@ public static class SetupRevert
                     NewEntries(paths.ToolsNet, what, Array.Empty<string>());
                     break;
                 case SetupStepKind.ProvisionPython:
-                    Add(RevertKind.Path, paths.PythonDir, what);
+                    if (!Directory.Exists(paths.ProwlerVenv)) Add(RevertKind.Path, paths.PythonDir, what);
                     break;
                 case SetupStepKind.CreatePlasoVenv or SetupStepKind.InstallPlaso:
                     Add(RevertKind.Path, paths.PlasoVenv, what);

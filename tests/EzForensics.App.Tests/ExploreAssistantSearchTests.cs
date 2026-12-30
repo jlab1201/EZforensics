@@ -27,6 +27,13 @@ public class ExploreAssistantSearchTests
         ExploreViewModel.ParseSearch(JsonNode.Parse(json)!.AsObject(), Dir).Error.Should().Contain(error);
 
     [Fact]
+    public void Raw_cloud_files_are_neither_listed_nor_counted_for_the_model()
+    {
+        var reply = ExploreViewModel.SearchReply(@"D:\Case", new[] { @"D:\Case\Prod\Cloud\raw\lambda.json", @"D:\Case\a.txt" }, 9, "1 s");
+        reply.Should().Contain("1 found").And.Contain("a.txt").And.NotContain("lambda.json");
+    }
+
+    [Fact]
     public void Nothing_to_search_without_a_folder() =>
         ExploreViewModel.ParseSearch(new JsonObject { ["name"] = "x" }, null).Error.Should().Contain("Nothing to search");
 }

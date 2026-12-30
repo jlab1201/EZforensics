@@ -12,7 +12,7 @@ public static class Dialogs
         + "|Archives (zip, 7z, rar, tar, gz)|*.zip;*.7z;*.rar;*.tar;*.tgz;*.tar.gz;*.gz"
         + "|Packet captures|*.pcap;*.pcapng;*.cap;*.dmp;*.pcap*"
         + "|Memory images|*.dmp;*.raw;*.mem;*.vmem;*.vmss;*.vmsn;*.lime;hiberfil.sys"
-        + "|Virtual disks (mount them, then pick the drive)|*.vhd;*.vhdx"
+        + "|Virtual disks (mount first, then pick the folder)|*.vhd;*.vhdx"
         + "|All files|*.*";
 
     // ---- Message dialogs (EzDialog; replaces every stock MessageBox) ----

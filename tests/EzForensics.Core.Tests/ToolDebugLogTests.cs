@@ -35,6 +35,17 @@ public class ToolDebugLogTests
     }
 
     [Fact]
+    public void Debug_log_shows_only_the_name_of_a_secret_variable()
+    {
+        var env = new Dictionary<string, string>
+        {
+            ["AWS_ACCESS_KEY_ID"] = "v1", ["Client_Secret"] = "v2", ["session_token"] = "v3", ["DB_PASSWORD"] = "v4", ["MY_CREDENTIALS"] = "v5", ["PYTHONUNBUFFERED"] = "1",
+        };
+        var line = ToolDebugLog.StartLines("x.exe", Array.Empty<string>(), null, false, new ToolFileFacts("x.exe", false, null, 0, null, "-"), env).Last();
+        line.Should().Be(ToolDebugLog.Prefix + "environment: AWS_ACCESS_KEY_ID=[hidden], Client_Secret=[hidden], DB_PASSWORD=[hidden], MY_CREDENTIALS=[hidden], PYTHONUNBUFFERED=1, session_token=[hidden]");
+    }
+
+    [Fact]
     public void End_lines_give_exit_code_duration_and_output_tails()
     {
         var stdout = Enumerable.Range(1, 30).Select(i => "out " + i).ToList();

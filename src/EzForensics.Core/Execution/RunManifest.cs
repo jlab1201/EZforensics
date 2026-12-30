@@ -363,7 +363,7 @@ public sealed class ManifestWriter
         {
             if (Directory.Exists(job.Spec.OutputDir))
                 foreach (var f in Directory.EnumerateFiles(job.Spec.OutputDir, "*", SearchOption.AllDirectories)
-                             .Where(x => !OutputNaming.IsEzForensicsSidecar(x)).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                             .Where(x => !OutputNaming.IsEzForensicsSidecar(x) && !Cloud.CloudPaths.IsRaw(CaseDir, x)).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
                 {
                     renamed.TryGetValue(System.IO.Path.GetFullPath(f), out var rn);
                     try

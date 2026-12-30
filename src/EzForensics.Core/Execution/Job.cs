@@ -51,6 +51,8 @@ public sealed class Job : INotifyPropertyChanged
     public JobSpec Spec { get; }
     /// <summary>Not shown in the Jobs list or its badge (<see cref="JobSpec.Hidden"/>).</summary>
     public bool Hidden => Spec.Hidden;
+    /// <summary>Whether its spec may be queued again: every command that runs a job again checks this.</summary>
+    public bool CanRetry => IsFinished && !Spec.NoRetry;
     public string CaseDir { get; }
     public JobState State
     {

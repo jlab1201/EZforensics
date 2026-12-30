@@ -373,11 +373,7 @@ public sealed partial class ResultsViewModel
         var hit = sources.Where(r => _keyEventRowIds.ContainsKey(r) && _flags.IsFlagged(r)).Distinct().ToList();
         if (hit.Count == 0) return true;
         var titles = hit.SelectMany(r => _keyEventRowIds[r]).Distinct().Select(i => _keyEventTitles.TryGetValue(i, out var t) ? t : i).ToList();
-        var named = titles.Count <= 3 ? string.Join(", ", titles) : string.Join(", ", titles.Take(3)) + "…";
-        var msg = hit.Count == 1
-            ? $"This row is in finding {named}. Remove it from the finding and unflag it?"
-            : $"{hit.Count:N0} of these rows are in findings ({named}). Remove them from the findings and unflag them?";
-        if (!UnflagPrompt(msg)) return false;
+        if (!UnflagPrompt(UnflagMessage(hit.Count, titles))) return false;
         var root = AnalysisRoot();
         var rel = root != null && CurrentFile != null ? RelPath(root, CurrentFile) : null;
         if (root == null || rel == null) return true;
@@ -389,6 +385,57 @@ public sealed partial class ResultsViewModel
             return true;
         });
         return true;
+    }
+
+    private static string UnflagMessage(int rows, IReadOnlyList<string> titles)
+    {
+        var named = titles.Count <= 3 ? string.Join(", ", titles) : string.Join(", ", titles.Take(3)) + "…";
+        return rows == 1
+            ? $"This row is in finding {named}. Remove it from the finding and unflag it?"
+            : $"{rows:N0} of these rows are in findings ({named}). Remove them from the findings and unflag them?";
+    }
+
+    // ------------------------------------------------------------ rows of a CSV another page works on
+
+    /// <summary>
+    /// <see cref="ConfirmUnflag"/> for a row of a case CSV that is not open here. Throws when the case analysis can't be read or saved:
+    /// the row must then keep its flag.
+    /// </summary>
+    public bool ConfirmUnflagIn(string root, string csvPath, long row)
+    {
+        if (RelPath(root, csvPath) is not { } rel) return true;
+        var store = CaseAnalysisStore.Open(root);
+        var key = new RowKey(rel, row);
+        var hit = store.Data.FindingsWithRow(key);
+        if (hit.Count == 0) return true;
+        if (!UnflagPrompt(UnflagMessage(1, hit.Select(f => f.Title).ToList()))) return false;
+        if (store.ReadOnlyReason != null) return true;
+        foreach (var f in hit) store.Data.RemoveRowsFromFinding(f.Id, new[] { key });
+        store.Save();
+        RefreshFindings();
+        return true;
+    }
+
+    /// <summary>
+    /// <see cref="CreateFinding"/> from rows of case CSVs that need not be open here (<see cref="KeyEventDraft.Rows"/>); they are flagged the same way.
+    /// Throws when it can't be saved.
+    /// </summary>
+    public void CreateFindingInCase(string root, KeyEventDraft draft)
+    {
+        var store = CaseAnalysisStore.Open(root);
+        if (store.ReadOnlyReason != null) throw new InvalidOperationException(store.ReadOnlyReason);
+        var files = (draft.Rows ?? Array.Empty<FindingFileRows>()).Where(f => f.Rows.Count > 0).ToList();
+        if (files.Count == 0) throw new InvalidOperationException("A finding needs at least one row.");
+        var rows = files.SelectMany(f =>
+        {
+            var fp = AnalysisRow.FingerprintOf(CsvFingerprint.Compute(Path.Combine(root, f.CsvRelPath.Replace('/', Path.DirectorySeparatorChar))));
+            return f.Rows.Select(r => new AnalysisRow(f.CsvRelPath, r, fp));
+        }).ToList();
+        var title = string.IsNullOrWhiteSpace(draft.Title) ? "Finding" : draft.Title.Trim();
+        store.Data.AddFinding(title, draft.Severity, draft.Mitre, FindingNotes.Compose(draft.Evidence, draft.Notes), rows);
+        store.Save();
+        RefreshFindings();
+        FlagAdded(root, files.Select(f => (f.CsvRelPath, f.Rows.ToList())));
     }
 
     // ------------------------------------------------------------ filter the grid to a key event

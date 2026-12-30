@@ -1,0 +1,11 @@
+{
+ "HostedZones": [
+  {
+   "Id": "/hostedzone/Z111",
+   "Name": "example.com.",
+   "Config": {
+    "PrivateZone": false
+   }
+  }
+ ]
+}

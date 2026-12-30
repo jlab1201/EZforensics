@@ -211,7 +211,7 @@ public sealed partial class FindingsViewModel
     private SyncOptions SyncOptionsFor(IAnalysisRowReader? reader) => new()
     {
         RowReader = reader,
-        HostForCasePath = p => _hostInfo is { } h ? h.HostForCasePath(p) ?? h.SingleSystem : null,
+        HostForCasePath = p => _hostInfo?.SourceOf(p),
     };
 
     /// <summary>Reads the flag sidecars and counts what a sync would change (the badge) and whether "Use my analysis" has anything to use.</summary>

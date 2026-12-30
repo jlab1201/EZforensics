@@ -1,0 +1,24 @@
+{
+ "NetworkAcls": [
+  {
+   "NetworkAclId": "acl-00000001",
+   "VpcId": "vpc-12345678",
+   "IsDefault": true,
+   "OwnerId": "123456789012",
+   "Associations": [
+    {
+     "NetworkAclAssociationId": "aclassoc-1",
+     "NetworkAclId": "acl-00000001",
+     "SubnetId": "subnet-00000001"
+    }
+   ],
+   "Entries": [],
+   "Tags": [
+    {
+     "Key": "Name",
+     "Value": "Main ACL"
+    }
+   ]
+  }
+ ]
+}

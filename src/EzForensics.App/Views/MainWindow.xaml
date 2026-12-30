@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:EzForensics.App.ViewModels"
         xmlns:v="clr-namespace:EzForensics.App.Views"
+        xmlns:cl="clr-namespace:EzForensics.App.Views.Cloud"
+        xmlns:clvm="clr-namespace:EzForensics.App.ViewModels.Cloud"
         xmlns:ex="clr-namespace:EzForensics.App.Views.Explore"
         xmlns:exvm="clr-namespace:EzForensics.App.ViewModels.Explore"
         xmlns:fv="clr-namespace:EzForensics.App.Views.Findings"
@@ -20,6 +22,7 @@
         <DataTemplate DataType="{x:Type vm:TriageViewModel}"><v:TriageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ToolsViewModel}"><v:ToolsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ResultsViewModel}"><v:ResultsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type clvm:CloudViewModel}"><cl:CloudView/></DataTemplate>
         <DataTemplate DataType="{x:Type exvm:ExploreViewModel}"><ex:ExploreView/></DataTemplate>
         <DataTemplate DataType="{x:Type fvm:FindingsViewModel}"><fv:FindingsView/></DataTemplate>
         <DataTemplate DataType="{x:Type lvm:LearnViewModel}"><lv:LearnView/></DataTemplate>

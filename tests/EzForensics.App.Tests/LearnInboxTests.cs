@@ -63,7 +63,7 @@ public sealed class LearnInboxTests : IDisposable
                 Services.AppServices.Current = s;
                 var shell = new ShellViewModel(s);
                 var titles = shell.MainItems.Select(i => i.Title).ToList();
-                titles.Should().Equal(Services.PageNames.Ingest, "Analyze", Services.PageNames.Explore, Services.PageNames.Findings);
+                titles.Should().Equal(Services.PageNames.Ingest, "Analyze", Services.PageNames.Cloud, Services.PageNames.Explore, Services.PageNames.Findings);
                 shell.FooterItems.Select(i => i.Title).Should().Equal(Services.PageNames.Learn, "Tools", "Options");
                 Services.PageNames.Learn.Should().Be("AI");
                 shell.Items.Should().Contain(i => i.Page is LearnViewModel);

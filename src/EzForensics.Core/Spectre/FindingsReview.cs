@@ -194,7 +194,7 @@ public static class FindingsEvidence
             foreach (var f in Directory.EnumerateFiles(root, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
             {
                 if (++seen > maxSearch) return null;
-                if (!string.Equals(Path.GetFileName(f), file, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.Equals(Path.GetFileName(f), file, StringComparison.OrdinalIgnoreCase) || Cloud.CloudPaths.IsRaw(root, f)) continue;
                 if (found != null) return null;   // two files of that name: do not guess
                 found = f;
             }

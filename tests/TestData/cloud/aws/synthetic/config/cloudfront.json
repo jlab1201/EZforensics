@@ -1,0 +1,12 @@
+{
+ "DistributionList": {
+  "Items": [
+   {
+    "Id": "E111",
+    "ARN": "arn:aws:cloudfront::123456789012:distribution/E111",
+    "DomainName": "d111.cloudfront.net",
+    "Enabled": true
+   }
+  ]
+ }
+}

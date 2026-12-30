@@ -198,7 +198,7 @@ public sealed partial class TriageViewModel : PageViewModel
     private void UpdateCaseFolder()
     {
         _settingCaseFolder = true;
-        CaseFolder = Path.Combine(S.Settings.CaseRoot, $"{AppServices.Stamp()}_{AppServices.SafeName(CaseName)}");
+        CaseFolder = AppServices.NewCaseFolder(S.Settings.CaseRoot, CaseName);
         _settingCaseFolder = false;
     }
 
@@ -565,7 +565,7 @@ public sealed partial class TriageViewModel : PageViewModel
     {
         try
         {
-            var cancelled = _runJobs.Where(j => j.State is JobState.Cancelled or JobState.Skipped).ToList();
+            var cancelled = _runJobs.Where(j => j.CanRetry && j.State is JobState.Cancelled or JobState.Skipped).ToList();
             if (_runCaseDir == null) { CanResumeCancelled = false; return; }
             _stopRequested = false;
             var (processResumed, processWaits) = ResumeProcessTree();

@@ -27,7 +27,7 @@ public static class CaseInventory
         var o = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
         try
         {
-            foreach (var f in Directory.EnumerateFiles(caseDir, "*.csv", o).Take(20_000)) files.Add((f, new FileInfo(f)));
+            foreach (var f in Directory.EnumerateFiles(caseDir, "*.csv", o).Where(f => !Cloud.CloudPaths.IsRaw(caseDir, f)).Take(20_000)) files.Add((f, new FileInfo(f)));
         }
         catch (IOException) { }
         var key = Key(caseDir, files);

@@ -257,7 +257,10 @@ public static class StoryGraphics
         return items;
     }
 
-    /// <summary>Each computer with its counts by severity (most severe first, then name); findings without a host go to "Unknown host".</summary>
+    /// <summary>
+    /// Each computer with its counts by severity (most severe first, then name); findings without a host go to "Unknown host". Findings in a
+    /// cloud profile are on no computer and are left out.
+    /// </summary>
     public static IReadOnlyList<HostSummary> Hosts(IEnumerable<SpectreTimelineFinding> findings, IEnumerable<SpectreMoment> moments, StoryHosts? resolved = null)
     {
         var fl = findings.ToList();
@@ -265,14 +268,14 @@ public static class StoryGraphics
         var byId = ById(fl);
         var map = new Dictionary<string, (int f, int m, int max, int[] sev)>(StringComparer.OrdinalIgnoreCase);
         (int f, int m, int max, int[] sev) Get(string h) => map.TryGetValue(h, out var v) ? v : (0, 0, -1, new int[SpectreFinding.Severities.Count]);
-        foreach (var f in fl)
+        foreach (var f in fl.Where(f => !resolved.IsCloud(f)))
         {
             var h = resolved.ComputerOf(f);
             var v = Get(h);
             if (f.SeverityRank >= 0) v.sev[f.SeverityRank]++;
             map[h] = (v.f + 1, v.m, Math.Max(v.max, f.SeverityRank), v.sev);
         }
-        foreach (var m in moments)
+        foreach (var m in moments.Where(m => !resolved.IsCloud(m, byId)))
         {
             var h = resolved.ComputerOf(m, byId);
             var v = Get(h);

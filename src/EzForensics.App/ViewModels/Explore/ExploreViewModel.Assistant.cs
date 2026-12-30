@@ -123,12 +123,22 @@ public sealed partial class ExploreViewModel
             return OnUi(() =>
             {
                 if (search.Errors is { Length: > 0 } err) return new ToolOutcome("The search could not run: " + err.ReplaceLineEndings(" "), true);
-                var sb = new StringBuilder();
-                sb.Append($"Advanced search in {q.LookIn}: {search.FoundCount:N0} found, {search.CheckedCount:N0} checked ({search.ElapsedText}). The window shows them.");
-                foreach (var r in search.Results.Take(AssistantMaxHits)) sb.Append('\n').Append(r.FullPath);
-                if (search.Results.Count > AssistantMaxHits) sb.Append($"\n+{search.Results.Count - AssistantMaxHits} more in the window.");
-                return new ToolOutcome(sb.ToString(), false);
+                return new ToolOutcome(SearchReply(q.LookIn, search.Results.Select(r => r.FullPath), search.CheckedCount, search.ElapsedText), false);
             });
         }
+    }
+
+    /// <summary>
+    /// What the model is told. Raw files of a cloud profile are left out of the list and the count: that a text was found in one already
+    /// says something about a secret in it. The window still shows them to the examiner.
+    /// </summary>
+    internal static string SearchReply(string lookIn, IEnumerable<string> found, long checkedCount, string elapsed)
+    {
+        var paths = found.Where(p => !EzForensics.Core.Cloud.CloudPaths.IsRaw(p)).ToList();
+        var sb = new StringBuilder();
+        sb.Append($"Advanced search in {lookIn}: {paths.Count:N0} found, {checkedCount:N0} checked ({elapsed}). The window shows them.");
+        foreach (var p in paths.Take(AssistantMaxHits)) sb.Append('\n').Append(p);
+        if (paths.Count > AssistantMaxHits) sb.Append($"\n+{paths.Count - AssistantMaxHits} more in the window.");
+        return sb.ToString();
     }
 }

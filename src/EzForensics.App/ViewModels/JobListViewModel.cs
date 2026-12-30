@@ -273,7 +273,7 @@ public sealed partial class JobListViewModel : ObservableObject
     [RelayCommand]
     private void OpenLogFile() => Guard(() => ShellOps.OpenFile(Selected?.Job.LogPath), "Could not open the log file");
 
-    private bool CanRetry() => Selected != null && Selected.Job.IsFinished;
+    private bool CanRetry() => Selected is { Job.CanRetry: true };
 
     [RelayCommand(CanExecute = nameof(CanRetry))]
     private void Retry()

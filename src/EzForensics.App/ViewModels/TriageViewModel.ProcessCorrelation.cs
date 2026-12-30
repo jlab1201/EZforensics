@@ -138,7 +138,7 @@ public sealed partial class TriageViewModel
         var row = _runProcessTree;
         if (row == null) return (false, false);
         bool any = false;
-        foreach (var old in row.Jobs.Where(j => j.State is JobState.Cancelled or JobState.Skipped).ToList())
+        foreach (var old in row.Jobs.Where(j => j.CanRetry && j.State is JobState.Cancelled or JobState.Skipped).ToList())
         {
             old.PropertyChanged -= OnProcessJobChanged;
             _processJobs.Remove(old);

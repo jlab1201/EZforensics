@@ -59,11 +59,11 @@ public sealed partial class ResultsViewModel : IAssistantGridTarget
         return d == null || d.CheckAccess() ? ReadAssistantContext() : d.Invoke(ReadAssistantContext);
     }
 
-    private GridContext ReadAssistantContext()
+    internal GridContext ReadAssistantContext()
     {
         var idx = _index;
         var rows = Rows;
-        if (idx == null || rows == null || CurrentFile == null)
+        if (idx == null || rows == null || CurrentFile == null || EzForensics.Core.Cloud.CloudPaths.IsRaw(CaseFolder is { Length: > 0 } dir ? Path.GetRelativePath(dir, CurrentFile) : CurrentFile))
             return new GridContext(null, Array.Empty<string>(), 0, 0, "", Array.Empty<GridSampleRow>());
         static GridSampleRow Sample(RowItem r) => new(r.Source, r.Cells.Select(c => c.Length > AssistantCellChars ? c[..AssistantCellChars] : c).ToList());
         var sample = new List<GridSampleRow>();

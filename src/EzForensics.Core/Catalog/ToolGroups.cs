@@ -2,7 +2,7 @@ namespace EzForensics.Core.Catalog;
 
 /// <summary>The cards of the Tools page. Catalog (KAPE-style) categories fold into a few groups; the tools that are not in the
 /// catalog (plaso, Zeek, RITA, Volatility) each belong to one group too.</summary>
-public enum ToolGroup { Disk, Memory, Network, Timeline, Explore, Ai, Spectre, Gui }
+public enum ToolGroup { Disk, Memory, Network, Timeline, Cloud, Explore, Ai, Spectre, Gui }
 
 /// <summary>The top tabs of the Tools page. Each <see cref="ToolGroup"/> belongs to one page.</summary>
 public enum ToolPage { Analyze, Explore, Ai, Gui }
@@ -19,6 +19,7 @@ public static class ToolGroups
         new(ToolGroup.Memory, "Memory", "Volatility 3 for memory images.", ""),
         new(ToolGroup.Network, "Network", "Packet captures to Zeek logs, and RITA analysis of those logs (beacons, long connections, DNS tunneling).", ""),
         new(ToolGroup.Timeline, "Timeline", "log2timeline / plaso super timelines.", ""),
+        new(ToolGroup.Cloud, "Cloud", "The AWS CLI and Prowler, which Run a scan on the Cloud page uses.", "\uE753"),
         new(ToolGroup.Explore, "Explore", "File type, metadata and CyberChef tools used by the Explore page.", ""),
         new(ToolGroup.Ai, "AI", "Documents for the assistant (PDF, Markdown, TXT, HTML, Obsidian vaults, .ezkb packs) and local AI setup.", ""),
         new(ToolGroup.Spectre, "Spectre (AI)", "The tools the Spectre analysis engine runs in the EZ Forensics Linux environment: install and update them here.", ""),
@@ -26,7 +27,7 @@ public static class ToolGroups
 
     public static IReadOnlyList<ToolPageInfo> Pages { get; } = new ToolPageInfo[]
     {
-        new(ToolPage.Analyze, "Analyze", "Tools for evidence on disk, memory images, network captures and timelines."),
+        new(ToolPage.Analyze, "Analyze", "Tools for evidence on disk, memory images, network captures, timelines and cloud accounts."),
         new(ToolPage.Explore, "Explore", "File type, metadata and CyberChef tools used by the Explore page."),
         new(ToolPage.Ai, "AI", "Local AI, documents for the assistant, and the tools the Spectre engine runs."),
         new(ToolPage.Gui, "GUI", "Desktop viewers and explorers to open evidence and results interactively."),

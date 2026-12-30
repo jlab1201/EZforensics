@@ -108,7 +108,7 @@ public static class SpectrePageTools
         ToolKind.Proposal, new JsonObject { ["path"] = Str("Full path of the evidence file or folder, exactly as the examiner gave it.") }, "path");
 
     public static ToolSpec ExploreSearchSpec { get; } = AssistantGridTools.Spec(ExploreSearch,
-        "Search files on disk with Explore's Advanced search: opens the Advanced search window, fills it in and runs it; returns the count and the first paths found. " +
+        "Search files on disk with Explore's Advanced search: opens the Advanced search window, fills it in and runs it; returns the count and the first paths found (never the raw files of a cloud profile). " +
         "Use it when asked to find or search files (by name, by text inside them, by date). For rows of case CSVs use case_search / csv_query instead.",
         ToolKind.Read, new JsonObject
         {

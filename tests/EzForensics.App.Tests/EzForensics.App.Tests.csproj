@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\EzForensics.App\EzForensics.App.csproj" />
     <ProjectReference Include="..\..\src\EzForensics.Core\EzForensics.Core.csproj" />
+    <ProjectReference Include="..\EzForensics.FakeTool\EzForensics.FakeTool.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

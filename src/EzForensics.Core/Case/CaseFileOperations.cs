@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using EzForensics.Core.Cloud;
 using EzForensics.Core.Execution;
 using EzForensics.Core.Platforms;
 using EzForensics.Core.Results;
@@ -138,6 +139,12 @@ public sealed class CaseFileOperations
         if (OutputNaming.IsEzForensicsSidecar(full)) throw new CaseFileOperationException($"{op}: {Path.GetFileName(full)} is a sidecar; it follows its CSV.");
         if (!File.Exists(full) && !Directory.Exists(full)) throw new FileNotFoundException($"{op}: not found.", full);
         CheckNoReparsePoint(full, op);
+        // <Profile>\Cloud\raw is recognised by these two names; under another name Spectre could read it
+        if (op != "Delete" && (CloudPaths.IsRaw(CaseDir, full)
+            || CloudPaths.Category.Equals(Path.GetFileName(full), StringComparison.OrdinalIgnoreCase) && Directory.Exists(Path.Combine(full, CloudPaths.RawFolder))))
+            throw new CaseFileOperationException($"{op}: {Relative(full)} belongs to a cloud profile and keeps its name and place. Use the profile folder instead.");
+        if (op is "Rename" or "Move" && CloudPaths.IsProfileFile(full))
+            throw new CaseFileOperationException($"{op}: {Relative(full)} belongs to a cloud profile and keeps its name and place.");
         if (Directory.Exists(full) && ContainsProtected(full))
             throw new CaseFileOperationException($"{op}: {Relative(full)} contains run manifests or case.json.");
         return full;

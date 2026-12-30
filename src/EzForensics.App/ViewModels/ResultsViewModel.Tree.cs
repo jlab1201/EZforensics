@@ -88,6 +88,8 @@ public sealed partial class ResultsViewModel
         {
             empty = false;
             if (CaseTreeOrder.IsHiddenFolder(Path.GetFileName(sub))) continue;
+            // the tree's files also feed the case-wide search, which must not read them
+            if (!isCaseRoot && EzForensics.Core.Cloud.CloudPaths.IsRaw(Path.Combine(node.Name, Path.GetFileName(sub)))) continue;
             var child = BuildTree(sub, index, false);
             if (child == null) continue;
             if (isCaseRoot && CaseTreeOrder.IsCaseWide(child.Name)) child.IsCaseWide = true;

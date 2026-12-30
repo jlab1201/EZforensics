@@ -62,6 +62,24 @@ public class ExecutionProcessRunnerTests
         alive.Should().BeFalse("the child process must be killed with the tree");
     }
 
+    [Theory]
+    [InlineData("2")]
+    [InlineData("100000")]   // more than a pipe holds: without a reader the process would never end
+    public async Task Output_that_cannot_be_written_to_its_file_fails_the_run(string count)
+    {
+        using var tmp = new TempDir();
+        var file = Path.Combine(tmp.Path, "out.txt");
+        File.WriteAllText(file, "");
+        // as a full disk does: the file opens, writing to it fails
+        using var other = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        other.Lock(0, long.MaxValue);
+
+        var clock = Stopwatch.StartNew();
+        var run = () => ProcessRunner.RunAsync(FakeToolPaths.Exe, new[] { "--lines", count }, FakeToolPaths.Dir, (_, _) => { }, TimeSpan.FromMinutes(1), default, stdoutPath: file);
+        (await run.Should().ThrowAsync<OutputWriteException>()).Which.Message.Should().Contain("out.txt");
+        clock.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(20));
+    }
+
     [Fact]
     public async Task Unicode_survives()
     {

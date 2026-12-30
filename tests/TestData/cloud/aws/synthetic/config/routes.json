@@ -1,0 +1,27 @@
+{
+ "RouteTables": [
+  {
+   "RouteTableId": "rtb-00000001",
+   "VpcId": "vpc-12345678",
+   "OwnerId": "123456789012",
+   "Associations": [
+    {
+     "SubnetId": "subnet-00000001",
+     "Main": false
+    }
+   ],
+   "Routes": [
+    {
+     "DestinationCidrBlock": "0.0.0.0/0",
+     "GatewayId": "igw-00000001"
+    }
+   ],
+   "Tags": [
+    {
+     "Key": "Name",
+     "Value": "Public routes"
+    }
+   ]
+  }
+ ]
+}

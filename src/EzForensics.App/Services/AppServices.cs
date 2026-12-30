@@ -311,6 +311,9 @@ public sealed class AppServices
 
     public static string Stamp() => DateTime.Now.ToString("yyyyMMdd_HHmmss");
 
+    /// <summary>The folder a new case gets (Ingest, Cloud).</summary>
+    public static string NewCaseFolder(string caseRoot, string caseName) => Path.Combine(caseRoot, $"{Stamp()}_{SafeName(caseName)}");
+
     public static string SafeName(string s)
     {
         var bad = Path.GetInvalidFileNameChars();

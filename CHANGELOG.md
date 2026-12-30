@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 ### Added
 
+- Cloud page: **Run a scan** reads an AWS account's resources, last 90 days of activity logs and Prowler security checks. It only reads and changes nothing. Access keys are not saved. Prowler's policy also allows reading log contents and container images. Standard AWS regions only.
+- Cloud page: import AWS configuration, CloudTrail logs and Prowler results as a profile, then see its resources, a graph per service and failed security checks.
 - EZ Forensics no longer installs Ollama; install it from ollama.com and use Tools → AI → Use local AI to download a model.
 - Review shows one "Spectre: not set up" chip. Run Spectre is hidden until Spectre is ready.
 
@@ -19,6 +21,7 @@
 
 ### Fixed
 
+- Updated YamlDotNet and System.Text.Json to fix published crash vulnerabilities.
 - The app always quits after you close it; if something holds it open, it exits after 10 seconds and logs it.
 - One shared timestamp parser for the whole app.
 - A dialog appears when flags or the Analyze view cannot be saved at exit. Load and save errors are now logged.
