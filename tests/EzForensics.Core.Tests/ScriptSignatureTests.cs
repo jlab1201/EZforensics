@@ -53,7 +53,15 @@ public class ScriptSignatureTests
         using var t = new TempDir();
         var script = Path.Combine(t.Path, "unsigned it's.ps1");
         File.WriteAllText(script, "Write-Host hi");
-        var sig = PowerShellSignatureVerifier.Instance.Verify(script);
+        // As when started from PowerShell 7: a module path whose security module Windows PowerShell cannot load.
+        var module = Directory.CreateDirectory(Path.Combine(t.Path, "modules", "Microsoft.PowerShell.Security")).FullName;
+        File.WriteAllText(Path.Combine(module, "Microsoft.PowerShell.Security.psd1"),
+            "@{ ModuleVersion='7.0.0.0'; PowerShellVersion='7.0'; CmdletsToExport=@('Get-AuthenticodeSignature') }");
+        var before = Environment.GetEnvironmentVariable("PSModulePath");
+        ScriptSignature sig;
+        Environment.SetEnvironmentVariable("PSModulePath", Path.GetDirectoryName(module));
+        try { sig = PowerShellSignatureVerifier.Instance.Verify(script); }
+        finally { Environment.SetEnvironmentVariable("PSModulePath", before); }
         sig.Status.Should().Be("NotSigned");
         ScriptSignaturePolicy.MicrosoftSignedProblem(sig).Should().NotBeNull();
     }

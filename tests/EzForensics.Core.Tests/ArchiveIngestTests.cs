@@ -456,7 +456,8 @@ public sealed class ArchiveIngestTests : IDisposable
             .Add("results/Windows.KapeFiles.Targets%2FAll File Metadata.json", "{}")
             .Add("log.json", "{}"));
 
-        var r = await Run(zip);
+        // This test is about the mapping: names must not be shortened however long the temp folder is.
+        var r = await Run(zip, options: new ArchiveIngestOptions { Limits = new ArchiveLimits { MaxPathLength = 1000 } });
         var root = ExtractedRoot(r);
         var host = Path.Combine(root, "WKS-01");
         File.ReadAllText(Path.Combine(host, "C", "Windows", "System32", "config", "SAM")).Should().Be("ntfs-sam");

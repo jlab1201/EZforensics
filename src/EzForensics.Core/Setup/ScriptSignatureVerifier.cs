@@ -30,6 +30,8 @@ public sealed class PowerShellSignatureVerifier : IScriptSignatureVerifier
                      "'STATUS=' + $s.Status; if ($s.SignerCertificate) { 'SUBJECT=' + $s.SignerCertificate.Subject }" })
             psi.ArgumentList.Add(a);
         psi.Environment[PathVar] = path;
+        // A PowerShell 7 parent's module path makes Windows PowerShell fail to load Get-AuthenticodeSignature; without it, it builds its own.
+        psi.Environment.Remove("PSModulePath");
         try
         {
             using var p = Process.Start(psi);
