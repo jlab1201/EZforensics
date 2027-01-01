@@ -18,4 +18,4 @@ jobs:
       - name: Core tests
         run: dotnet test tests/EzForensics.Core.Tests -c Release --no-build --filter "Category!=Flaky"
       - name: App tests
-        run: dotnet test tests/EzForensics.App.Tests -c Release --no-build --filter "Category!=Flaky"
+        run: dotnet test tests/EzForensics.App.Tests -c Release --no-build --blame --filter "Category!=Flaky"
