@@ -38,7 +38,7 @@ public sealed class StageSceneTests
     public void Scenes_start_and_stop_with_motion_off_and_on()
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

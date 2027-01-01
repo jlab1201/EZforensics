@@ -20,7 +20,7 @@ public sealed class ExploreFilterCrawlTests
     private static void RunSta(Action<QueueContext> body)
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

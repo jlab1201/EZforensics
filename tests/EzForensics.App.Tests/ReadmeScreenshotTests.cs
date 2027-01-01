@@ -135,7 +135,7 @@ public sealed class ReadmeScreenshotTests
         var written = new List<string>();
         Exception? failure = null;
         var failures = new List<string>();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var prev = AppServices.Current;
             try

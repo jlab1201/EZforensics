@@ -34,7 +34,7 @@ public sealed class EvtxMapEditorSmokeTests
         Directory.CreateDirectory(dir);
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

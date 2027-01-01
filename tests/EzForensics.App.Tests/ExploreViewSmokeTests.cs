@@ -56,7 +56,7 @@ public sealed class ExploreViewSmokeTests
 
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -126,7 +126,7 @@ public sealed class ExploreViewSmokeTests
 
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

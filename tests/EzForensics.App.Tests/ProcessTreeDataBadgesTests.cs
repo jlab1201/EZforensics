@@ -132,7 +132,7 @@ public sealed class ProcessTreeDataBadgesTests : IDisposable
         vm.FlagRowsSink = files => 0;
         vm.SelectNode(Node(vm, 21));
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

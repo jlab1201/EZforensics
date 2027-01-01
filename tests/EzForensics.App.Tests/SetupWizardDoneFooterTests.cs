@@ -70,7 +70,7 @@ public sealed class SetupWizardDoneFooterTests
     private static void OnSta(Action body)
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try { body(); } catch (Exception ex) { failure = ex; }
         });

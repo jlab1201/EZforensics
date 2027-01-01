@@ -89,7 +89,7 @@ public sealed class ProcessTreePaneSmokeTests
         var group = roles.Groups.Single(x => x.Title == "Shells & scripts");
 
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -197,7 +197,7 @@ public sealed class ProcessTreePaneSmokeTests
         var group = roles.Groups.Single(x => x.Title == "Shells & scripts");
 
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             Window? w = null;
             try
@@ -280,7 +280,7 @@ public sealed class ProcessTreePaneSmokeTests
         ProcessNodeViewModel.RoleKeyOf("something new").Should().Be("Other");
 
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -365,7 +365,7 @@ public sealed class ProcessTreePaneSmokeTests
         var vm = await LoadAsync();
         Exception? failure = null;
         var errors = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -460,7 +460,7 @@ public sealed class ProcessTreePaneSmokeTests
         field.IsLong.Should().BeTrue();
 
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -524,7 +524,7 @@ public sealed class ProcessTreePaneSmokeTests
         var vm = new ProcessTreeViewModel("host", "HOST", (_, _) => { }, () => { }, (_, _) => Task.FromResult<string?>(null));
         await vm.ShowGraphAsync(g, CancellationToken.None);
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

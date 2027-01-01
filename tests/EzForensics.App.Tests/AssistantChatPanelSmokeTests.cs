@@ -38,7 +38,7 @@ public sealed class AssistantChatPanelSmokeTests
     {
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

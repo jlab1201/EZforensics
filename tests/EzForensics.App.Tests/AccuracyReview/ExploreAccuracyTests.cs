@@ -20,7 +20,7 @@ public sealed class ExploreAccuracyTests
     private static void RunSta(Action<QueueContext> body)
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try { var ctx = new QueueContext(); SynchronizationContext.SetSynchronizationContext(ctx); body(ctx); }
             catch (Exception ex) { failure = ex; }

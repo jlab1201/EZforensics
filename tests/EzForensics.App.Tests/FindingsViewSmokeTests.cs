@@ -51,7 +51,7 @@ public sealed class FindingsViewSmokeTests
         SpectreCaseLink.Save(dir, new SpectreCaseLink("case1", 5, DateTime.UtcNow));
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -121,7 +121,7 @@ public sealed class FindingsViewSmokeTests
         var dir = FindingsViewModelTests.TempDir();
         Directory.CreateDirectory(dir);
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -147,7 +147,7 @@ public sealed class FindingsViewSmokeTests
     public void SeverityText_UsesSeverityBrushes_NoSemiBold()
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

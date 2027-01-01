@@ -50,7 +50,7 @@ public sealed class ToolsSectionsSnapshotTests
     {
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

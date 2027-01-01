@@ -22,7 +22,7 @@ public sealed class CloudResourcesSmokeTests
         var dir = Path.Combine(Path.GetTempPath(), "ezf-cloudres-shots-" + Guid.NewGuid().ToString("N")[..8]);
         Exception? failure = null;
         var listener = new CloudViewSmokeTests.Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var previous = AppServices.Current;
             try

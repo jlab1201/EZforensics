@@ -53,7 +53,7 @@ public sealed class LearnInboxTests : IDisposable
     public void Nav_HasLearnAfterReview()
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var prev = Services.AppServices.Current;
             try

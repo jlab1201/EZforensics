@@ -222,7 +222,7 @@ public sealed class FindingsSnapshotTests
         var outDir = SnapshotDir();
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -284,7 +284,7 @@ public sealed class FindingsSnapshotTests
         var slides = new List<string>();
         var flows = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -414,7 +414,7 @@ public sealed class FindingsSnapshotTests
         var outDir = SnapshotDir();
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -540,7 +540,7 @@ public sealed class FindingsSnapshotTests
         var outDir = SnapshotDir();
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -660,7 +660,7 @@ public sealed class FindingsSnapshotTests
         SpectreCaseLink.Save(dir, new SpectreCaseLink("case1", 5, DateTime.UtcNow));
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -721,7 +721,7 @@ public sealed class FindingsSnapshotTests
         SpectreCaseLink.Save(dir, new SpectreCaseLink("case1", 5, DateTime.UtcNow));
         var path = Path.Combine(SnapshotDir(), "findings-story-light-1400-one-system.png");
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -767,7 +767,7 @@ public sealed class FindingsSnapshotTests
         var written = new List<string>();
         Exception? failure = null;
         var severities = new[] { "Critical", "High", "Medium", "Low", "Info" };
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -828,7 +828,7 @@ public sealed class FindingsSnapshotTests
         var outDir = SnapshotDir();
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -921,7 +921,7 @@ public sealed class FindingsSnapshotTests
         var outDir = SnapshotDir();
         var written = new List<string>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

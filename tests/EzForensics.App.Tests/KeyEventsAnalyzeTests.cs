@@ -48,7 +48,7 @@ public sealed class KeyEventsAnalyzeTests : IDisposable
     private void Run(Action<QueueContext, ResultsViewModel, AppServices> body)
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var prev = AppServices.Current;
             try

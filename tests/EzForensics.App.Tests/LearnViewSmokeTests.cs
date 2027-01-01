@@ -46,7 +46,7 @@ public sealed class LearnViewSmokeTests
         File.WriteAllText(b, "Shellbags record folders the user browsed, even after the folder is deleted. Useful for finding removable media use.");
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -116,7 +116,7 @@ public sealed class LearnViewSmokeTests
         File.WriteAllText(a, "Prefetch files record program execution evidence for the examiner. They show when a program first ran and how often.");
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -164,7 +164,7 @@ public sealed class LearnViewSmokeTests
         File.WriteAllText(b, "Shellbags record folders the user browsed, even after the folder is deleted. Useful for finding removable media use.");
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

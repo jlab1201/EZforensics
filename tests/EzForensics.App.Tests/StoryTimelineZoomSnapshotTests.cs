@@ -34,7 +34,7 @@ public sealed class StoryTimelineZoomSnapshotTests
         var written = new List<string>();
         var counts = new List<int>();
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {

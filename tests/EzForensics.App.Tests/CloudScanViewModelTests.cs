@@ -297,7 +297,7 @@ public sealed class CloudScanViewModelTests : IDisposable
     {
         Exception? failure = null;
         var listener = new CloudViewSmokeTests.Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -369,7 +369,7 @@ public sealed class CloudScanViewModelTests : IDisposable
     public void Closing_the_window_clears_the_keys()
     {
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             try
             {
@@ -416,7 +416,7 @@ public sealed class CloudScanViewModelTests : IDisposable
         Environment.SetEnvironmentVariable(rootVariable, Path.Combine(_dir, "prowler"));
         var python = new Core.Plaso.PythonInfo(FakeTool(), new Version(3, 12, 10), "test");
         Exception? failure = null;
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
             SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(dispatcher));

@@ -45,7 +45,7 @@ public sealed class CloudViewSmokeTests
         var dir = Path.Combine(Path.GetTempPath(), "ezf-cloud-shots-" + Guid.NewGuid().ToString("N")[..8]);
         Exception? failure = null;
         var listener = new Collector();
-        var t = new Thread(() =>
+        var t = UiThread.Create(() =>
         {
             var previous = AppServices.Current;
             using var release = new ManualResetEventSlim();
