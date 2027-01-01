@@ -43,6 +43,8 @@ public sealed class StdioProcessHost : IAsyncDisposable
     {
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try { await _p.StandardInput.WriteLineAsync(json.AsMemory(), ct).ConfigureAwait(false); }
+        // Disposing while a line is being written closes the pipe under it: the same "server gone" as a broken pipe.
+        catch (InvalidOperationException ex) { throw new IOException("The server process is gone.", ex); }
         finally { _writeLock.Release(); }
     }
 

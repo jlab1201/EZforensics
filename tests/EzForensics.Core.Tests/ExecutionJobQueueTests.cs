@@ -162,7 +162,8 @@ public class ExecutionJobQueueTests
         (l1.StartUtc < heavy.EndUtc && l1.EndUtc > heavy.StartUtc).Should().BeTrue("a light job runs alongside the heavy one");
         (l2.StartUtc < heavy.EndUtc && l2.EndUtc > heavy.StartUtc).Should().BeTrue();
         // heavy + 2 lights = MaxParallel 3, so the third light waits for a slot
-        l3.StartUtc.Should().BeOnOrAfter(l1.EndUtc!.Value.AddMilliseconds(-50));
+        var firstFree = l1.EndUtc!.Value < l2.EndUtc!.Value ? l1.EndUtc.Value : l2.EndUtc.Value;   // either light one frees the slot
+        l3.StartUtc.Should().BeOnOrAfter(firstFree.AddMilliseconds(-50));
     }
 
     [Fact]

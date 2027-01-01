@@ -91,6 +91,15 @@ public class McpClientTests
     }
 
     [Fact(Timeout = 60000)]
+    public async Task Writing_to_a_disposed_process_host_is_an_io_error()
+    {
+        var host = StdioProcessHost.Start(FakeToolPaths.Exe, new[] { "--fake-mcp" }, null, null, null);
+        await host.DisposeAsync();
+        var act = () => host.WriteLineAsync("{}", default);
+        await act.Should().ThrowAsync<IOException>();
+    }
+
+    [Fact(Timeout = 60000)]
     public async Task Dispose_kills_process_and_runs_cancel_command()
     {
         var marker = Path.Combine(Path.GetTempPath(), $"mcp-cancel-{Guid.NewGuid():N}");
