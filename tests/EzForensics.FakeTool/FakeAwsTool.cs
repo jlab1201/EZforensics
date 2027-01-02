@@ -24,7 +24,11 @@ internal static class FakeAwsTool
     private static int Answer(string[] args)
     {
         Directory.CreateDirectory(Calls);
-        File.WriteAllLines(Path.Combine(Calls, $"{Environment.ProcessId}-{Guid.NewGuid():N}"), args);
+        // appears complete: a test lists and reads the calls while they are being made
+        var call = $"{Environment.ProcessId}-{Guid.NewGuid():N}";
+        var unfinished = Path.Combine(AppContext.BaseDirectory, call + ".tmp");
+        File.WriteAllLines(unfinished, args);
+        File.Move(unfinished, Path.Combine(Calls, call));
         var file = Path.Combine(Answers, args[Array.IndexOf(args, "--region") + 1], args[0] + "-" + args[1]);
         if (args.Skip(2).FirstOrDefault(a => a.Contains('=')) is { } id && Uri.EscapeDataString(id[(id.IndexOf('=') + 1)..]) is { Length: < 200 } name)
             file = Path.Combine(file, name);

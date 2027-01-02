@@ -145,25 +145,42 @@ public class ExecutionJobQueueTests
         (h1.EndUtc <= h2.StartUtc || h2.EndUtc <= h1.StartUtc).Should().BeTrue("two heavy jobs must run one at a time");
     }
 
+    /// <summary>A job that runs until the test ends it, so that the order does not depend on how fast the computer is.</summary>
+    private static (Job Job, TaskCompletionSource End) Held(JobQueue q, string dir, string id, bool exclusive = false)
+    {
+        var end = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        return (q.Enqueue(Spec(dir, id, Array.Empty<string>(), exclusive) with { InProcess = (_, _) => end.Task }, dir), end);
+    }
+
+    private static async Task Until(Func<bool> condition)
+    {
+        for (int i = 0; !condition(); i++)
+        {
+            if (i == 1200) throw new TimeoutException();
+            await Task.Delay(50);
+        }
+    }
+
     [Fact]
     public async Task Light_jobs_run_alongside_a_heavy_job_within_MaxParallel()
     {
         using var t = new TempDir();
         var q = NewQueue(3);
-        var heavy = q.Enqueue(Spec(t.Path, "X", new[] { "--lines", "1", "--delay", "1500" }, exclusive: true), t.Path);
-        var l1 = q.Enqueue(Spec(t.Path, "L1", new[] { "--lines", "1", "--delay", "600" }), t.Path);
-        var l2 = q.Enqueue(Spec(t.Path, "L2", new[] { "--lines", "1", "--delay", "600" }), t.Path);
-        var l3 = q.Enqueue(Spec(t.Path, "L3", new[] { "--lines", "1", "--delay", "100" }), t.Path);
+        var heavy = Held(q, t.Path, "X", exclusive: true);
+        var l1 = Held(q, t.Path, "L1");
+        var l2 = Held(q, t.Path, "L2");
+        var l3 = Held(q, t.Path, "L3");
 
+        // light jobs run beside the heavy one; it counts toward MaxParallel, so two fit
+        await Until(() => new[] { heavy, l1, l2 }.All(j => j.Job.State == JobState.Running));
+        await Task.Delay(200);
+        l3.Job.StartUtc.Should().BeNull("heavy + 2 lights = MaxParallel 3, so the third light waits for a slot");
+
+        l1.End.SetResult();
+        await Until(() => l3.Job.State == JobState.Running);
+        foreach (var j in new[] { heavy, l2, l3 }) j.End.SetResult();
         await q.WhenAllAsync();
-
-        foreach (var j in new[] { heavy, l1, l2, l3 }) j.State.Should().Be(JobState.Succeeded);
-        // light jobs overlap the heavy one (it counts toward MaxParallel, so two lights fit beside it)
-        (l1.StartUtc < heavy.EndUtc && l1.EndUtc > heavy.StartUtc).Should().BeTrue("a light job runs alongside the heavy one");
-        (l2.StartUtc < heavy.EndUtc && l2.EndUtc > heavy.StartUtc).Should().BeTrue();
-        // heavy + 2 lights = MaxParallel 3, so the third light waits for a slot
-        var firstFree = l1.EndUtc!.Value < l2.EndUtc!.Value ? l1.EndUtc.Value : l2.EndUtc.Value;   // either light one frees the slot
-        l3.StartUtc.Should().BeOnOrAfter(firstFree.AddMilliseconds(-50));
+        foreach (var j in new[] { heavy, l1, l2, l3 }) j.Job.State.Should().Be(JobState.Succeeded);
     }
 
     [Fact]
@@ -171,15 +188,20 @@ public class ExecutionJobQueueTests
     {
         using var t = new TempDir();
         var q = NewQueue(3);
-        var h1 = q.Enqueue(Spec(t.Path, "H1", new[] { "--lines", "1", "--delay", "2000" }, exclusive: true), t.Path);
-        var h2 = q.Enqueue(Spec(t.Path, "H2", new[] { "--lines", "1", "--delay", "200" }, exclusive: true), t.Path);
-        var l1 = q.Enqueue(Spec(t.Path, "L1", new[] { "--lines", "1", "--delay", "100" }), t.Path);
+        var h1 = Held(q, t.Path, "H1", exclusive: true);
+        var h2 = Held(q, t.Path, "H2", exclusive: true);
+        var l1 = Held(q, t.Path, "L1");
 
+        // the light job must not wait behind the queued second heavy job
+        await Until(() => h1.Job.State == JobState.Running && l1.Job.State == JobState.Running);
+        await Task.Delay(200);
+        h2.Job.StartUtc.Should().BeNull("one heavy job at a time");
+
+        h1.End.SetResult();
+        await Until(() => h2.Job.State == JobState.Running);
+        foreach (var j in new[] { h2, l1 }) j.End.SetResult();
         await q.WhenAllAsync();
-
-        foreach (var j in new[] { h1, h2, l1 }) j.State.Should().Be(JobState.Succeeded);
-        l1.StartUtc.Should().BeBefore(h1.EndUtc!.Value, "a light job must not wait behind the queued second heavy job");
-        h2.StartUtc.Should().BeOnOrAfter(h1.EndUtc!.Value.AddMilliseconds(-50));
+        foreach (var j in new[] { h1, h2, l1 }) j.Job.State.Should().Be(JobState.Succeeded);
     }
 
     [Fact]

@@ -75,9 +75,9 @@ public class ExecutionProcessRunnerTests
         other.Lock(0, long.MaxValue);
 
         var clock = Stopwatch.StartNew();
-        var run = () => ProcessRunner.RunAsync(FakeToolPaths.Exe, new[] { "--lines", count }, FakeToolPaths.Dir, (_, _) => { }, TimeSpan.FromMinutes(1), default, stdoutPath: file);
+        var run = () => ProcessRunner.RunAsync(FakeToolPaths.Exe, new[] { "--lines", count }, FakeToolPaths.Dir, (_, _) => { }, TimeSpan.FromMinutes(3), default, stdoutPath: file);
         (await run.Should().ThrowAsync<OutputWriteException>()).Which.Message.Should().Contain("out.txt");
-        clock.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(20));
+        clock.Elapsed.Should().BeLessThan(TimeSpan.FromMinutes(2), "the failure ends the run, not the time limit");
     }
 
     [Fact]

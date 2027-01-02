@@ -59,8 +59,10 @@ public sealed class SystemRuntimeProbe : IRuntimeProbe
             using var p = Process.Start(psi);
             if (p == null) return null;
             try { p.StandardInput.Close(); } catch { }
-            var o = p.StandardOutput.ReadToEndAsync();
-            var e = p.StandardError.ReadToEndAsync();
+            // Own threads: an async read of a pipe waits for a free pool thread, and on a busy computer the output was given up on below.
+            var (stdout, stderr) = (p.StandardOutput, p.StandardError);
+            var o = Task.Factory.StartNew(stdout.ReadToEnd, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            var e = Task.Factory.StartNew(stderr.ReadToEnd, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             if (!p.WaitForExit((int)timeout.TotalMilliseconds))
             {
                 try { p.Kill(entireProcessTree: true); } catch { }

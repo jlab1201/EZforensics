@@ -174,6 +174,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         RejectedCount = rejected;
         OnPropertyChanged(nameof(HasSources));
         OnPropertyChanged(nameof(NoSources));
+        // the rows are new: a source that stays open needs its documents again
+        foreach (var r in rows.Where(r => r.IsExpanded)) await LoadDocumentsAsync(r);
     }
 
     private async Task BackfillIfDueAsync()

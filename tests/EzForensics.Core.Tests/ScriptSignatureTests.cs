@@ -3,6 +3,7 @@ using FluentAssertions;
 
 namespace EzForensics.Core.Tests;
 
+[Collection("EnvironmentVariables")]
 public class ScriptSignatureTests
 {
     private sealed class FakeVerifier(ScriptSignature result) : IScriptSignatureVerifier

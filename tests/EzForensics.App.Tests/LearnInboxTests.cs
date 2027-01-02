@@ -556,6 +556,20 @@ public sealed class LearnInboxTests : IDisposable
     }
 
     [Fact]
+    public async Task Library_refresh_keeps_the_documents_of_an_expanded_source()
+    {
+        await AcceptTwoDocs();
+        var lib = new LibraryViewModel(_ws, _ => Task.CompletedTask, null, () => ((_, _) => Task.FromResult(DistillReply), "m"));
+        await lib.RefreshAsync();
+        await lib.SetExpandedAsync(lib.Sources[0], true);
+
+        await lib.RefreshAsync();
+
+        lib.Sources[0].IsExpanded.Should().BeTrue();
+        lib.Sources[0].Documents.Should().HaveCount(2);
+    }
+
+    [Fact]
     public async Task Library_distill_selected_documents_asks_once_with_the_section_count()
     {
         await AcceptTwoDocs();
